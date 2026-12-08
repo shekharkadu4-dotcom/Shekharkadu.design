@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chandrashekhar Kadu — UI/UX Designer & AI Visual Creative | 3D Architectural Walk</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            twilight: '#181A20',
+            slatearch: '#404040',
+            tungsten: '#FFB347',
+            amberwarm: '#FF9E2C',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Glassmorphism & Print Styles -->
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #181A20;
+      color: #F3F4F6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Frosted Architectural Glass Panels */
+    .glass-panel {
+      background: rgba(20, 23, 30, 0.74);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-pill {
+      background: rgba(22, 25, 33, 0.78);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-card-inner {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card-inner:hover {
+      background: rgba(255, 179, 71, 0.09);
+      border-color: rgba(255, 179, 71, 0.38);
+      transform: translateY(-1px);
+    }
+
+    /* Custom Scrollbar for Resume Panels */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 179, 71, 0.32);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 179, 71, 0.55);
+    }
+
+    /* Tungsten Pulse Indicator */
+    @keyframes tungstenGlow {
+      0%, 100% { opacity: 0.85; box-shadow: 0 0 10px rgba(255, 179, 71, 0.65); }
+      50% { opacity: 1; box-shadow: 0 0 18px rgba(255, 179, 71, 0.95); }
+    }
+    .tungsten-dot {
+      animation: tungstenGlow 2.8s ease-in-out infinite;
+    }
+
+    /* Smooth Card Transition */
+    .card-enter {
+      animation: cardSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Print Styles for Clean PDF Resume Download */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      #canvas-container, .no-print {
+        display: none !important;
+      }
+      #library-index-root {
+        position: static !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      .print-light {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #e5e7eb !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+
+  <!-- Import Map for React 18 & Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "three": "https://esm.sh/three@0.160.0"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- React UI Overlay Root -->
+  <div id="root"></div>
+
+  <!-- Application Script -->
+  <script type="module">
+    import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. STRUCTURED PORTFOLIO & RESUME DATA (CHANDRASHEKHAR KADU)
+    // =========================================================================
+    const PROFILE = {
+      name: 'Chandrashekhar Kadu',
+      role: 'UI/UX Designer | AI-Powered Visual Designer | Brand Identity Designer',
+      location: 'Pune, India',
+      status: 'Open to Opportunities',
+      email: 'shekharkadu4@gmail.com',
+      phone: '+91 9011698945',
+      linkedin: 'https://www.linkedin.com',
+      behance: 'https://www.behance.net',
+      summary:
+        'Combines strong UX fundamentals (user research, wireframing, high-fidelity Figma prototyping) with AI-accelerated creative workflows (Midjourney, Adobe Firefly, Canva AI) to deliver brand identities, AI-generated visuals, and responsive digital products.'
+    };
+
+    const STOPS = [
+      {
+        id: 0,
+        t: 0.0,
+        meters: '0m',
+        pct: '0%',
+        shortTitle: 'Archway',
+        title: "The Designer's Archway",
+        subtitle: 'Introduction & Creative Vision',
+        side: 'left', // Building is on left -> UI panel frames on right
+      },
+      {
+        id: 1,
+        t: 0.25,
+        meters: '35m',
+        pct: '25%',
+        shortTitle: 'Experience',
+        title: 'Experience Row',
+        subtitle: 'Studios & Professional Roles',
+        side: 'right', // Focus right studio -> UI panel frames on left
+      },
+      {
+        id: 2,
+        t: 0.50,
+        meters: '70m',
+        pct: '50%',
+        shortTitle: 'Library',
+        title: 'The Design Library Pavilion',
+        subtitle: 'Interactive Case Study Showcase (5 Projects)',
+        side: 'left', // Pavilion on left -> UI panel frames on right
+      },
+      {
+        id: 3,
+        t: 0.70,
+        meters: '98m',
+        pct: '70%',
+        shortTitle: 'AI Forge',
+        title: 'The AI Prompt Forge',
+        subtitle: 'Generative Direction & Prompt Systems',
+        side: 'right', // Dark steel tower on right -> UI panel frames on left
+      },
+      {
+        id: 4,
+        t: 0.85,
+        meters: '119m',
+        pct: '85%',
+        shortTitle: 'Skills',
+        title: 'The Skill Atrium',
+        subtitle: '7 Illuminated Capability Monoliths',
+        side: 'left', // Monoliths on left -> UI panel frames on right
+      },
+      {
+        id: 5,
+        t: 1.0,
+        meters: '140m',
+        pct: '100%',
+        shortTitle: 'Contact',
+        title: 'Academy Hall & Contact Lighthouse',
+        subtitle: 'Education, Credentials & Direct Connect',
+        side: 'right', // Lighthouse overlook -> UI panel frames on left
+      }
+    ];
+
+    const EXPERIENCES = [
+      {
+        id: 'brainmine',
+        building: 'Building 2B · Left Studio (Current)',
+        company: 'Brainmine Web Solutions',
+        period: '02/2026 – Present',
+        location: 'Pune, India',
+        role: 'UI/UX Designer & AI Creative (Office Operation, Executive)',
+        current: true,
+        highlights: [
+          'Led end-to-end brand identity creation using AI tools & Canva (logos, color systems, typography, guidelines, full visual asset libraries).',
+          'Applied advanced prompt engineering (Midjourney, Adobe Firefly, Canva AI) for brand-accurate visuals.',
+          'Engineered prompts for AI video tools to produce branded video content, social reels, and motion graphics.',
+          'Designed UI/UX for dashboards, mobile apps, and web interfaces with pixel-perfect Figma handoffs.',
+          'Created complete social media brand presence for clients including EwaCare (Ontario, CA).'
+        ]
+      },
+      {
+        id: 'digitech',
+        building: 'Building 2A · Right Studio',
+        company: 'Digitech Magic',
+        period: '09/2025 – 02/2026',
+        location: 'Pune, India',
+        role: 'UI/UX Design Intern',
+        current: false,
+        highlights: [
+          'Venkateshwara Real Estate Website: User research, competitor analysis, user flows, and conversion-focused information architecture.',
+          'AKEC India Educational Consultancy Website: Wireframes & high-fidelity Figma UI screens (Home, Services, Universities, Contact) with trust-building hierarchy.',
+          'Used prompt engineering & AI image tools for rapid concept visuals and mood boards.'
+        ]
+      }
+    ];
+
+    const CASE_STUDIES = [
+      {
+        id: 'learnear',
+        number: '01',
+        title: 'LearNear — Find the Best Tutor Near You',
+        category: 'Mobile Product UX/UI · End-to-End Case Study',
+        accent: '#FFB347',
+        summary: 'Hyperlocal tutor-discovery mobile app bridging students and verified local educators with frictionless search, trust cues, and instant booking.',
+        challenge: 'Students and parents struggled to evaluate tutor credibility, proximity, and subject availability through fragmented local listings.',
+        process: [
+          'Conducted user interviews & mapped end-to-end journeys covering onboarding, geo-filtered search, tutor profile evaluation, and demo session booking.',
+          'Built low-to-high-fidelity interactive Figma prototypes and ran moderated usability testing to streamline booking steps by 40%.',
+          'Crafted a mobile-first clean visual hierarchy paired with custom AI-generated lifestyle imagery and Canva marketing launch assets.'
+        ],
+        deliverables: ['User Flows & IA', 'High-Fidelity Figma Prototype', 'Usability Testing Report', 'AI Imagery & Canva Launch Kit'],
+        tools: ['Figma', 'Midjourney', 'Canva Pro', 'Usability Testing']
+      },
+      {
+        id: 'aibrand',
+        number: '02',
+        title: 'AI Brand Identity System (Multi-Client)',
+        category: 'Brand Identity · Generative AI & Motion Systems',
+        accent: '#60A5FA',
+        summary: 'Scalable brand architecture combining strategic positioning with deterministic AI prompt systems and unified Canva Brand Kits.',
+        challenge: 'Growing businesses needed agency-grade brand identities, cohesive visual worlds, and motion reels on accelerated timelines.',
+        process: [
+          'Defined core brand strategy, archetype values, color psychology, typography pairings, and verbal tone of voice.',
+          'Engineered iterative Midjourney & Adobe Firefly prompt templates with style references and negative constraints for consistent art direction.',
+          'Packaged modular Canva Brand Kit asset libraries (social templates, LinkedIn banners, investor pitch decks) plus Kling AI & Runway ML short intro videos.'
+        ],
+        deliverables: ['Brand Guidelines & Typography', 'AI Style Prompt Library', 'Canva Brand Kit & Pitch Decks', 'Kling AI / Runway Motion Intros'],
+        tools: ['Midjourney', 'Adobe Firefly', 'Canva Brand Kit', 'Kling AI', 'Runway ML']
+      },
+      {
+        id: 'ewacare',
+        number: '03',
+        title: 'EwaCare (Ontario, CA)',
+        category: 'Healthcare Brand Presence & Social System',
+        accent: '#34D399',
+        summary: 'Complete digital & social media brand presence crafted for a Canadian care organization to foster warmth, clarity, and community trust.',
+        challenge: 'Establish an empathetic, credible, and recognizable social identity across LinkedIn and community channels in Ontario, Canada.',
+        process: [
+          'Developed a calming healthcare visual language balancing clinical professionalism with human warmth.',
+          'Designed cohesive LinkedIn company banners, modular carousel post templates, and awareness campaign graphics.',
+          'Created an editable Canva template system empowering the internal team to publish on-brand updates effortlessly.'
+        ],
+        deliverables: ['LinkedIn Brand Banners', 'Modular Social Post Templates', 'Campaign Graphics', 'Editable Canva System'],
+        tools: ['Canva Pro', 'Figma', 'Adobe Firefly']
+      },
+      {
+        id: 'akec',
+        number: '04',
+        title: 'AKEC India Educational Consultancy',
+        category: 'Web UI/UX · Trust & Conversion Architecture',
+        accent: '#F472B6',
+        summary: 'High-fidelity responsive web experience guiding aspiring international students from university discovery to counseling conversion.',
+        challenge: 'Overcome information overload and build immediate institutional trust for students comparing overseas universities and visa pathways.',
+        process: [
+          'Structured clear navigation across Home, Services, Partner Universities, and Contact touchpoints.',
+          'Designed high-fidelity Figma UI screens featuring structured comparison cards, counselor credibility blocks, and clear CTA hierarchy.'
+        ],
+        deliverables: ['Wireframes', 'High-Fidelity Figma Screens', 'Responsive Component System'],
+        tools: ['Figma', 'Information Architecture', 'Wireframing']
+      },
+      {
+        id: 'venkateshwara',
+        number: '05',
+        title: 'Venkateshwara Real Estate',
+        category: 'Real Estate Web UX · Research & IA',
+        accent: '#FBBF24',
+        summary: 'Research-driven property discovery platform engineered for effortless project comparison and high-intent site-visit inquiries.',
+        challenge: 'Prospective homebuyers faced confusing property specs and buried inquiry actions on conventional real estate portals.',
+        process: [
+          'Executed user research and regional competitor benchmarking to identify key buyer decision triggers.',
+          'Architected streamlined user flows and conversion-focused information architecture connecting project highlights directly to site-visit scheduling.'
+        ],
+        deliverables: ['Competitor Analysis', 'User Flows', 'Conversion Information Architecture', 'Mood Boards'],
+        tools: ['Figma', 'User Research', 'Canva AI']
+      }
+    ];
+
+    const PROMPT_EXAMPLES = [
+      {
+        id: 'prompt-brand',
+        title: 'Brand Identity & Art Direction Prompt (Midjourney v6 / Firefly)',
+        tag: 'Text-to-Image · Style & Mood Direction',
+        prompt: `/imagine prompt: Editorial architectural brand photography for a sustainable luxury studio, warm cedar wood and brushed #404040 concrete interior, golden hour tungsten rim lighting, minimal ceramic vessels on travertine plinth, shot on Hasselblad H6D 50mm f/2.8, soft natural shadows, muted earthy palette, hyper-detailed material texture --ar 16:9 --stylize 250 --no clutter, neon, oversaturated, text, watermark`
+      },
+      {
+        id: 'prompt-video',
+        title: 'Branded Motion Reel & Product Reveal Prompt (Kling AI / Runway ML)',
+        tag: 'AI Video Prompting · Camera & Physics',
+        prompt: `Slow cinematic 35mm dolly push-in along a sleek dark-slate architectural gallery table at twilight; warm amber spotlight gradually illuminates a frosted-glass emblem, subtle volumetric dust motes drifting in golden light beam, realistic specular reflections on damp stone surface, smooth 24fps filmic motion, shallow depth of field, high dynamic range.`
+      }
+    ];
+
+    const SKILL_CATEGORIES = [
+      {
+        title: 'UI/UX Design',
+        items: ['Figma', 'Adobe XD', 'Sketch', 'InVision', 'Framer', 'Affinity Designer', 'Photopea']
+      },
+      {
+        title: 'UX Method',
+        items: ['User Research', 'Empathy Mapping', 'Wireframing', 'Usability Testing', 'Information Architecture']
+      },
+      {
+        title: 'Prompt Engineering',
+        items: ['Text-to-Image', 'Style & Mood Direction', 'Negative Prompting', 'Iterative Refinement', 'AI Video Prompting', 'LLM Prompting (ChatGPT, Claude)']
+      },
+      {
+        title: 'AI Image & Video',
+        items: ['Midjourney', 'Adobe Firefly', 'Canva AI', 'Kling AI', 'Runway ML', 'Google AI Studio']
+      },
+      {
+        title: 'AI Design Tools',
+        items: ['Figma Make', 'Lovable.ai', 'Framer AI']
+      },
+      {
+        title: 'Branding & Canva',
+        items: ['Canva Pro (Brand Kit, Magic Studio, AI Image Gen, Video)', 'Brand Identity Systems', 'Style Guides', 'Social Media Templates', 'Marketing Collateral']
+      },
+      {
+        title: 'Frontend Basics',
+        items: ['HTML5', 'CSS3']
+      }
+    ];
+
+    const EDUCATION = [
+      {
+        degree: 'UI/UX Design Diploma',
+        institution: 'Felix-ITs System, Pune',
+        period: '06/2025 – 10/2025'
+      },
+      {
+        degree: 'Bachelor of Arts',
+        institution: 'Yashwantrao Chavan Maharashtra Open University, Nashik',
+        period: '05/2019 – 06/2021'
+      }
+    ];
+
+    // =========================================================================
+    // 2. PROCEDURAL PBR TEXTURE & CANVAS ASSET GENERATORS (ZERO EXTERNAL URLS)
+    // =========================================================================
+    function createCobblestoneTextures() {
+      const size = 512;
+      const diffCanvas = document.createElement('canvas');
+      const roughCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      diffCanvas.width = roughCanvas.width = bumpCanvas.width = size;
+      diffCanvas.height = roughCanvas.height = bumpCanvas.height = size;
+
+      const dCtx = diffCanvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+
+      // Base mortar (damp dark slate)
+      dCtx.fillStyle = '#17191f';
+      dCtx.fillRect(0, 0, size, size);
+
+      // Mortar roughness (wet low roughness in crevices for realistic reflections)
+      rCtx.fillStyle = '#262626';
+      rCtx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#181818';
+      bCtx.fillRect(0, 0, size, size);
+
+      const rows = 12;
+      const cols = 8;
+      const rowH = size / rows;
+      const colW = size / cols;
+
+      // Deterministic pseudo-random helper
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2) * (colW * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const x = c * colW + offset + (rand() - 0.5) * 4;
+          const y = r * rowH + (rand() - 0.5) * 3;
+          const w = colW - 6;
+          const h = rowH - 6;
+
+          const shade = Math.floor(38 + rand() * 24);
+          dCtx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 7})`;
+          roundRect(dCtx, x + 3, y + 3, w, h, 6);
+          dCtx.fill();
+
+          // Dampness variation per stone (some wet stones reflect warm streetlamps!)
+          const isDamp = rand() > 0.42;
+          const roughVal = isDamp ? Math.floor(38 + rand() * 35) : Math.floor(110 + rand() * 55);
+          rCtx.fillStyle = `rgb(${roughVal}, ${roughVal}, ${roughVal})`;
+          roundRect(rCtx, x + 3, y + 3, w, h, 6);
+          rCtx.fill();
+
+          const bumpVal = Math.floor(175 + rand() * 65);
+          bCtx.fillStyle = `rgb(${bumpVal}, ${bumpVal}, ${bumpVal})`;
+          roundRect(bCtx, x + 3, y + 3, w, h, 6);
+          bCtx.fill();
+        }
+      }
+
+      // Add subtle puddle sheen patches
+      for (let i = 0; i < 6; i++) {
+        const px = rand() * size;
+        const py = rand() * size;
+        const rad = 45 + rand() * 65;
+        const grad = rCtx.createRadialGradient(px, py, 5, px, py, rad);
+        grad.addColorStop(0, 'rgba(15, 15, 15, 0.85)');
+        grad.addColorStop(1, 'rgba(15, 15, 15, 0)');
+        rCtx.fillStyle = grad;
+        rCtx.beginPath();
+        rCtx.arc(px, py, rad, 0, Math.PI * 2);
+        rCtx.fill();
+      }
+
+      const map = new THREE.CanvasTexture(diffCanvas);
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+
+      [map, roughnessMap, bumpMap].forEach((tex) => {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(4, 52);
+      });
+      map.colorSpace = THREE.SRGBColorSpace;
+
+      return { map, roughnessMap, bumpMap };
+    }
+
+    function createConcreteTextures() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      const roughCanvas = document.createElement('canvas');
+      canvas.width = roughCanvas.width = size;
+      canvas.height = roughCanvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+
+      // Architectural #404040 brushed concrete base
+      ctx.fillStyle = '#404040';
+      ctx.fillRect(0, 0, size, size);
+      rCtx.fillStyle = '#b8b8b8';
+      rCtx.fillRect(0, 0, size, size);
+
+      let seed = 108;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      // Subtle formwork seams & mineral grain
+      for (let i = 0; i < 2400; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const v = Math.floor(54 + rand() * 24);
+        ctx.fillStyle = `rgba(${v},${v},${v + 2},0.35)`;
+        ctx.fillRect(x, y, 2, 2);
+
+        const rv = Math.floor(150 + rand() * 75);
+        rCtx.fillStyle = `rgba(${rv},${rv},${rv},0.3)`;
+        rCtx.fillRect(x, y, 3, 3);
+      }
+
+      // Architectural panel seams
+      ctx.strokeStyle = 'rgba(22, 24, 28, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, size - 2, size / 2 - 1);
+      ctx.strokeRect(1, size / 2, size - 2, size / 2 - 1);
+
+      const map = new THREE.CanvasTexture(canvas);
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      [map, roughnessMap].forEach((t) => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(2, 2);
+      });
+      map.colorSpace = THREE.SRGBColorSpace;
+      return { map, roughnessMap };
+    }
+
+    function createCedarWoodTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#6B4226';
+      ctx.fillRect(0, 0, 256, 256);
+
+      const slats = 16;
+      const slatW = 256 / slats;
+      for (let i = 0; i < slats; i++) {
+        const shade = 88 + ((i * 19) % 28);
+        ctx.fillStyle = `rgb(${shade + 18}, ${Math.floor(shade * 0.65)}, ${Math.floor(shade * 0.38)})`;
+        ctx.fillRect(i * slatW + 1, 0, slatW - 2, 256);
+
+        // Dark gap between architectural louvers
+        ctx.fillStyle = '#24150C';
+        ctx.fillRect(i * slatW, 0, 2, 256);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSignboardTexture(mainText, subText, accentHex = '#FFB347') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      // Dark brushed metallic plate
+      const grad = ctx.createLinearGradient(0, 0, 1024, 256);
+      grad.addColorStop(0, '#1D2028');
+      grad.addColorStop(0.5, '#2A2E39');
+      grad.addColorStop(1, '#191C24');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 256);
+
+      // Subtle brass border
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(16, 16, 992, 224);
+
+      // Main Title
+      ctx.fillStyle = '#F9FAFB';
+      ctx.font = '700 48px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(mainText, 512, subText ? 105 : 128);
+
+      if (subText) {
+        ctx.fillStyle = accentHex;
+        ctx.font = '500 26px Inter, sans-serif';
+        ctx.fillText(subText, 512, 168);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createRadialGlowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+      grad.addColorStop(0, 'rgba(255, 220, 165, 1)');
+      grad.addColorStop(0.3, 'rgba(255, 179, 71, 0.55)');
+      grad.addColorStop(0.7, 'rgba(255, 150, 40, 0.14)');
+      grad.addColorStop(1, 'rgba(255, 150, 40, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // 3. THREE.JS ARCHITECTURAL STREET SCENE BUILDER & ENGINE
+    // =========================================================================
+    function initStreetScene(container, callbacks) {
+      const isMobile = window.innerWidth < 768;
+
+      // Renderer with ACESFilmicToneMapping & PCFSoftShadowMap
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Scene & Twilight Atmospheric Haze
+      const scene = new THREE.Scene();
+      const fogColor = new THREE.Color('#181A20');
+      scene.background = fogColor;
+      scene.fog = new THREE.FogExp2('#181A20', 0.0145);
+
+      // Camera
+      const camera = new THREE.PerspectiveCamera(
+        isMobile ? 54 : 46,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        240
+      );
+
+      // Sky Dome Gradient (Moody Architectural Twilight #181A20 to #2E3340)
+      const skyGeo = new THREE.SphereGeometry(190, 32, 20);
+      const skyCanvas = document.createElement('canvas');
+      skyCanvas.width = 32;
+      skyCanvas.height = 256;
+      const sCtx = skyCanvas.getContext('2d');
+      const sGrad = sCtx.createLinearGradient(0, 0, 0, 256);
+      sGrad.addColorStop(0.0, '#12141A');
+      sGrad.addColorStop(0.45, '#1D2029');
+      sGrad.addColorStop(0.75, '#2E3340');
+      sGrad.addColorStop(1.0, '#181A20');
+      sCtx.fillStyle = sGrad;
+      sCtx.fillRect(0, 0, 32, 256);
+      const skyTex = new THREE.CanvasTexture(skyCanvas);
+      skyTex.colorSpace = THREE.SRGBColorSpace;
+      const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false });
+      scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+      // Ambient & Moonlight Fill
+      const hemiLight = new THREE.HemisphereLight('#7C8DB5', '#1C1E26', 0.62);
+      scene.add(hemiLight);
+
+      const moonLight = new THREE.DirectionalLight('#93A8D6', 0.85);
+      moonLight.position.set(28, 52, -35);
+      moonLight.castShadow = true;
+      const shadowRes = isMobile ? 1024 : 2048;
+      moonLight.shadow.mapSize.set(shadowRes, shadowRes);
+      moonLight.shadow.camera.near = 5;
+      moonLight.shadow.camera.far = 180;
+      const d = 55;
+      moonLight.shadow.camera.left = -d;
+      moonLight.shadow.camera.right = d;
+      moonLight.shadow.camera.top = d;
+      moonLight.shadow.camera.bottom = -d;
+      moonLight.shadow.bias = -0.0005;
+      scene.add(moonLight);
+
+      // Shared Procedural PBR Materials
+      const cobbleTex = createCobblestoneTextures();
+      const concreteTex = createConcreteTextures();
+      const cedarTex = createCedarWoodTexture();
+      const glowTex = createRadialGlowTexture();
+
+      const roadMat = new THREE.MeshStandardMaterial({
+        map: cobbleTex.map,
+        roughnessMap: cobbleTex.roughnessMap,
+        bumpMap: cobbleTex.bumpMap,
+        bumpScale: 0.045,
+        roughness: 0.42, // Damp reflective cobblestone sheen
+        metalness: 0.14
+      });
+
+      const sidewalkMat = new THREE.MeshStandardMaterial({
+        map: concreteTex.map,
+        roughnessMap: concreteTex.roughnessMap,
+        color: '#484B54',
+        roughness: 0.72,
+        metalness: 0.08
+      });
+
+      const concreteMat = new THREE.MeshStandardMaterial({
+        map: concreteTex.map,
+        roughnessMap: concreteTex.roughnessMap,
+        color: '#404040',
+        roughness: 0.78,
+        metalness: 0.1
+      });
+
+      const darkSteelMat = new THREE.MeshStandardMaterial({
+        color: '#23262E',
+        roughness: 0.36,
+        metalness: 0.82
+      });
+
+      const cedarMat = new THREE.MeshStandardMaterial({
+        map: cedarTex,
+        roughness: 0.58,
+        metalness: 0.05
+      });
+
+      const brassMat = new THREE.MeshStandardMaterial({
+        color: '#D4A359',
+        roughness: 0.28,
+        metalness: 0.88
+      });
+
+      const frostedGlassMat = new THREE.MeshPhysicalMaterial({
+        color: '#9FB3C8',
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.18,
+        metalness: 0.05,
+        transmission: 0.25
+      });
+
+      // =======================================================================
+      // 3A. GENTLE S-CURVED CATMULLROMCURVE3 COBBLESTONE STREET
+      // =======================================================================
+      const curvePoints = [
+        new THREE.Vector3(0, 0, 12),
+        new THREE.Vector3(-1.4, 0, -14),
+        new THREE.Vector3(2.2, 0, -42),
+        new THREE.Vector3(-2.4, 0, -72),
+        new THREE.Vector3(1.8, 0, -102),
+        new THREE.Vector3(-1.2, 0, -128),
+        new THREE.Vector3(0, 0, -152)
+      ];
+      const streetCurve = new THREE.CatmullRomCurve3(curvePoints);
+
+      // Build Custom Curved Road & Curb Ribbon Geometry
+      const roadWidth = 7.4;
+      const walkWidth = 3.6;
+      const segments = 220;
+
+      function buildRibbonGeometry(width, yOffset, halfOffsetX = 0) {
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+        const indices = [];
+
+        for (let i = 0; i <= segments; i++) {
+          const u = i / segments;
+          const pt = streetCurve.getPointAt(u);
+          const tangent = streetCurve.getTangentAt(u).normalize();
+          const right = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+
+          const center = pt.clone().addScaledVector(right, halfOffsetX);
+          const leftPt = center.clone().addScaledVector(right, -width * 0.5);
+          const rightPt = center.clone().addScaledVector(right, width * 0.5);
+
+          positions.push(leftPt.x, yOffset, leftPt.z);
+          positions.push(rightPt.x, yOffset, rightPt.z);
+
+          normals.push(0, 1, 0, 0, 1, 0);
+          uvs.push(0, u * 26, 1, u * 26);
+
+          if (i < segments) {
+            const a = i * 2;
+            const b = a + 1;
+            const c = a + 2;
+            const d = a + 3;
+            indices.push(a, b, c, b, d, c);
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        return geo;
+      }
+
+      const roadMesh = new THREE.Mesh(buildRibbonGeometry(roadWidth, 0.02, 0), roadMat);
+      roadMesh.receiveShadow = true;
+      scene.add(roadMesh);
+
+      const leftWalkMesh = new THREE.Mesh(
+        buildRibbonGeometry(walkWidth, 0.14, -(roadWidth * 0.5 + walkWidth * 0.5)),
+        sidewalkMat
+      );
+      leftWalkMesh.receiveShadow = true;
+      scene.add(leftWalkMesh);
+
+      const rightWalkMesh = new THREE.Mesh(
+        buildRibbonGeometry(walkWidth, 0.14, roadWidth * 0.5 + walkWidth * 0.5),
+        sidewalkMat
+      );
+      rightWalkMesh.receiveShadow = true;
+      scene.add(rightWalkMesh);
+
+      // Extended Twilight Ground Plane
+      const groundMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(320, 360),
+        new THREE.MeshStandardMaterial({ color: '#171920', roughness: 0.92 })
+      );
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.position.set(0, -0.02, -70);
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // =======================================================================
+      // 3B. REALISTIC MINIMALIST TRAVELER SILHOUETTE (STREET VIEW LEAD)
+      // =======================================================================
+      const travelerGroup = new THREE.Group();
+      const coatMat = new THREE.MeshStandardMaterial({
+        color: '#222631',
+        roughness: 0.65,
+        metalness: 0.12
+      });
+      const scarfMat = new THREE.MeshStandardMaterial({
+        color: '#D98A3C',
+        roughness: 0.7
+      });
+
+      // Torso / Tailored Architectural Overcoat
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.23, 0.78, 12), coatMat);
+      torso.position.y = 1.15;
+      torso.castShadow = true;
+      travelerGroup.add(torso);
+
+      // Scarf accent
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 8, 16), scarfMat);
+      scarf.rotation.x = Math.PI / 2;
+      scarf.position.y = 1.54;
+      travelerGroup.add(scarf);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), coatMat);
+      head.position.y = 1.72;
+      head.castShadow = true;
+      travelerGroup.add(head);
+
+      // Limbs for velocity-synced stride animation
+      const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.62, 4, 8), darkSteelMat);
+      leftLeg.position.set(-0.09, 0.44, 0);
+      leftLeg.castShadow = true;
+      travelerGroup.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.62, 4, 8), darkSteelMat);
+      rightLeg.position.set(0.09, 0.44, 0);
+      rightLeg.castShadow = true;
+      travelerGroup.add(rightLeg);
+
+      const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.52, 4, 8), coatMat);
+      leftArm.position.set(-0.24, 1.18, 0);
+      travelerGroup.add(leftArm);
+
+      const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.52, 4, 8), coatMat);
+      rightArm.position.set(0.24, 1.18, 0);
+      travelerGroup.add(rightArm);
+
+      scene.add(travelerGroup);
+
+      // =======================================================================
+      // 3C. MILESTONE STUDIOS & "SWITCHED ON" TUNGSTEN LIGHTING SYSTEM
+      // =======================================================================
+      const stopControllers = []; // Stores lighting & interactive meshes per stop
+      const clickableMeshes = []; // For 3D raycasting (buildings + 5 pavilion plinths)
+      const windObjects = []; // Trees & fabric banners with staggered sway
+
+      function getCurveFrame(u) {
+        const clamped = THREE.MathUtils.clamp(u, 0.001, 0.999);
+        const pos = streetCurve.getPointAt(clamped);
+        const tangent = streetCurve.getTangentAt(clamped).normalize();
+        const right = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+        return { pos, tangent, right };
+      }
+
+      // Helper: Create Streetlamp with Tungsten Filament & Radial Bloom Sprite
+      function createStreetLamp(position, rotationY = 0) {
+        const lampGroup = new THREE.Group();
+        lampGroup.position.copy(position);
+        lampGroup.rotation.y = rotationY;
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 4.4, 10), darkSteelMat);
+        pole.position.y = 2.2;
+        pole.castShadow = true;
+        lampGroup.add(pole);
+
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.07), darkSteelMat);
+        arm.position.set(0.5, 4.35, 0);
+        lampGroup.add(arm);
+
+        const hood = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.22, 12), darkSteelMat);
+        hood.position.set(0.98, 4.24, 0);
+        lampGroup.add(hood);
+
+        const bulbMat = new THREE.MeshStandardMaterial({
+          color: '#3A3E4A',
+          emissive: '#FFB347',
+          emissiveIntensity: 0.05,
+          roughness: 0.2
+        });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), bulbMat);
+        bulb.position.set(0.98, 4.12, 0);
+        lampGroup.add(bulb);
+
+        const spriteMat = new THREE.SpriteMaterial({
+          map: glowTex,
+          color: '#FFB347',
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sprite = new THREE.Sprite(spriteMat);
+        sprite.position.set(0.98, 4.1, 0);
+        sprite.scale.set(3.4, 3.4, 1);
+        lampGroup.add(sprite);
+
+        const pointLight = new THREE.PointLight('#FFB347', 0, 18, 1.6);
+        pointLight.position.set(0.98, 3.9, 0);
+        lampGroup.add(pointLight);
+
+        scene.add(lampGroup);
+        return { bulbMat, spriteMat, pointLight };
+      }
+
+      // Helper: Create Window Material that warms up with tungsten glow
+      function createTungstenWindowMat() {
+        return new THREE.MeshStandardMaterial({
+          color: '#252A36',
+          emissive: '#FFB347',
+          emissiveIntensity: 0.04,
+          roughness: 0.15,
+          metalness: 0.25
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STOP 1 [u = 0.06] — THE DESIGNER'S ARCHWAY (Left Side — Intro)
+      // -----------------------------------------------------------------------
+      {
+        const { pos, tangent, right } = getCurveFrame(0.065);
+        const group = new THREE.Group();
+        const anchor = pos.clone().addScaledVector(right, -5.8);
+        group.position.copy(anchor);
+        group.lookAt(anchor.clone().add(tangent));
+
+        // Concrete & Warm Cedar Archway Gate
+        const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.8, 1.3), concreteMat);
+        leftPillar.position.set(-1.9, 2.4, 0);
+        leftPillar.castShadow = true;
+        leftPillar.receiveShadow = true;
+        group.add(leftPillar);
+
+        const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.8, 1.3), concreteMat);
+        rightPillar.position.set(1.9, 2.4, 0);
+        rightPillar.castShadow = true;
+        rightPillar.receiveShadow = true;
+        group.add(rightPillar);
+
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.95, 1.5), cedarMat);
+        lintel.position.set(0, 5.1, 0);
+        lintel.castShadow = true;
+        group.add(lintel);
+
+        // Brass Nameplate ("CHANDRASHEKHAR KADU")
+        const plateTex = createSignboardTexture(
+          'CHANDRASHEKHAR KADU',
+          'UI/UX DESIGNER · AI VISUAL CREATIVE · PUNE',
+          '#FFB347'
+        );
+        const plateMat = new THREE.MeshStandardMaterial({
+          map: plateTex,
+          emissiveMap: plateTex,
+          emissive: '#FFB347',
+          emissiveIntensity: 0.15,
+          roughness: 0.3,
+          metalness: 0.5
+        });
+        const namePlate = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.05, 0.14), plateMat);
+        namePlate.position.set(0, 3.65, 0.55);
+        group.add(namePlate);
+
+        // Directional Pathway Ground Bollards
+        const winMats = [plateMat];
+        for (let b = -1; b <= 1; b += 2) {
+          const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.85, 10), darkSteelMat);
+          bollard.position.set(b * 1.45, 0.42, 1.8);
+          group.add(bollard);
+
+          const stripMat = createTungstenWindowMat();
+          const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.14, 10), stripMat);
+          strip.position.set(b * 1.45, 0.72, 1.8);
+          group.add(strip);
+          winMats.push(stripMat);
+        }
+
+        // Architectural Banner with Wind Sway
+        const bannerTex = createSignboardTexture('PORTFOLIO', '2026', '#FFB347');
+        const banner = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.95, 2.2, 1, 8),
+          new THREE.MeshStandardMaterial({ map: bannerTex, side: THREE.DoubleSide, roughness: 0.7 })
+        );
+        banner.position.set(2.85, 3.4, 0.2);
+        group.add(banner);
+        windObjects.push({ mesh: banner, phase: 0.3, amp: 0.055, isBanner: true });
+
+        scene.add(group);
+        const lamp = createStreetLamp(pos.clone().addScaledVector(right, -4.1), 0);
+        const fillLight = new THREE.PointLight('#FFB347', 0, 14, 1.5);
+        fillLight.position.copy(anchor).add(new THREE.Vector3(0, 3.2, 2.0));
+        scene.add(fillLight);
+
+        leftPillar.userData = { stopId: 0 };
+        rightPillar.userData = { stopId: 0 };
+        lintel.userData = { stopId: 0 };
+        clickableMeshes.push(leftPillar, rightPillar, lintel);
+
+        stopControllers.push({
+          stopId: 0,
+          u: 0.0,
+          warmth: 1.0, // Starts warm at Stop 1
+          lamp,
+          winMats,
+          interiorLights: [fillLight],
+          maxLight: 3.2
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STOP 2 [u = 0.25] — EXPERIENCE ROW (Right Studio 2A & Left Studio 2B)
+      // -----------------------------------------------------------------------
+      {
+        const { pos, tangent, right } = getCurveFrame(0.25);
+        const winMats = [];
+        const interiorLights = [];
+
+        // Building 2A (Right) — Digitech Magic Studio
+        const b2A = new THREE.Group();
+        const pos2A = pos.clone().addScaledVector(right, 7.6).addScaledVector(tangent, -2.5);
+        b2A.position.copy(pos2A);
+        b2A.lookAt(pos2A.clone().sub(right));
+
+        const body2A = new THREE.Mesh(new THREE.BoxGeometry(6.8, 5.2, 5.4), concreteMat);
+        body2A.position.y = 2.6;
+        body2A.castShadow = true;
+        body2A.receiveShadow = true;
+        b2A.add(body2A);
+
+        const cedarTrim2A = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.55, 5.7), cedarMat);
+        cedarTrim2A.position.y = 5.35;
+        b2A.add(cedarTrim2A);
+
+        const win2AMat = createTungstenWindowMat();
+        winMats.push(win2AMat);
+        const win2A = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.6), win2AMat);
+        win2A.position.set(0, 2.4, 2.72);
+        b2A.add(win2A);
+
+        const sign2ATex = createSignboardTexture('DIGITECH MAGIC', 'UI/UX DESIGN INTERN · 09/2025 – 02/2026', '#FFB347');
+        const sign2A = new THREE.Mesh(
+          new THREE.BoxGeometry(4.6, 0.75, 0.12),
+          new THREE.MeshStandardMaterial({ map: sign2ATex, roughness: 0.35 })
+        );
+        sign2A.position.set(0, 4.45, 2.75);
+        b2A.add(sign2A);
+        scene.add(b2A);
+
+        // Building 2B (Left, slightly ahead) — Brainmine Web Solutions Two-Story Studio
+        const b2B = new THREE.Group();
+        const pos2B = pos.clone().addScaledVector(right, -7.8).addScaledVector(tangent, 3.8);
+        b2B.position.copy(pos2B);
+        b2B.lookAt(pos2B.clone().add(right));
+
+        const body2B = new THREE.Mesh(new THREE.BoxGeometry(7.4, 7.2, 5.6), concreteMat);
+        body2B.position.y = 3.6;
+        body2B.castShadow = true;
+        body2B.receiveShadow = true;
+        b2B.add(body2B);
+
+        // Cedar architectural louvers
+        const louver2B = new THREE.Mesh(new THREE.BoxGeometry(2.2, 6.8, 5.8), cedarMat);
+        louver2B.position.set(-2.3, 3.5, 0);
+        b2B.add(louver2B);
+
+        const win2BMat = createTungstenWindowMat();
+        winMats.push(win2BMat);
+        const win2BLower = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.3), win2BMat);
+        win2BLower.position.set(1.1, 1.9, 2.82);
+        b2B.add(win2BLower);
+
+        const win2BUpper = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.2), win2BMat);
+        win2BUpper.position.set(1.1, 4.9, 2.82);
+        b2B.add(win2BUpper);
+
+        const sign2BTex = createSignboardTexture('BRAINMINE WEB SOLUTIONS', 'UI/UX DESIGNER & AI CREATIVE · PRESENT', '#FFB347');
+        const sign2B = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 0.8, 0.14),
+          new THREE.MeshStandardMaterial({ map: sign2BTex, roughness: 0.35 })
+        );
+        sign2B.position.set(0.6, 6.5, 2.86);
+        b2B.add(sign2B);
+        scene.add(b2B);
+
+        const lamp = createStreetLamp(pos.clone().addScaledVector(right, 4.1), Math.PI);
+        const light2A = new THREE.PointLight('#FFB347', 0, 16, 1.5);
+        light2A.position.copy(pos2A).add(new THREE.Vector3(0, 3.2, 0)).addScaledVector(right, -3.5);
+        scene.add(light2A);
+
+        const light2B = new THREE.PointLight('#FFB347', 0, 16, 1.5);
+        light2B.position.copy(pos2B).add(new THREE.Vector3(0, 3.5, 0)).addScaledVector(right, 3.5);
+        scene.add(light2B);
+        interiorLights.push(light2A, light2B);
+
+        body2A.userData = { stopId: 1 };
+        body2B.userData = { stopId: 1 };
+        clickableMeshes.push(body2A, body2B);
+
+        stopControllers.push({
+          stopId: 1,
+          u: 0.25,
+          warmth: 0,
+          lamp,
+          winMats,
+          interiorLights,
+          maxLight: 3.4
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STOP 3 [u = 0.50] — THE DESIGN LIBRARY PAVILION (5 Interactive Plinths)
+      // -----------------------------------------------------------------------
+      {
+        const { pos, tangent, right } = getCurveFrame(0.50);
+        const pavGroup = new THREE.Group();
+        const pavPos = pos.clone().addScaledVector(right, -8.2);
+        pavGroup.position.copy(pavPos);
+        pavGroup.lookAt(pavPos.clone().add(right));
+
+        // Sleek Glass-Walled Modern Pavilion
+        const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.4, 6.4), concreteMat);
+        floorSlab.position.y = 0.2;
+        floorSlab.receiveShadow = true;
+        pavGroup.add(floorSlab);
+
+        const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.5, 7.0), cedarMat);
+        roofSlab.position.y = 5.4;
+        roofSlab.castShadow = true;
+        pavGroup.add(roofSlab);
+
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 5.0, 0.4), concreteMat);
+        backWall.position.set(0, 2.7, -3.0);
+        pavGroup.add(backWall);
+
+        // Glass Facade
+        const glassWall = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 4.8), frostedGlassMat);
+        glassWall.position.set(0, 2.7, 3.05);
+        pavGroup.add(glassWall);
+
+        const pavSignTex = createSignboardTexture('THE DESIGN LIBRARY PAVILION', '5 SELECTED CASE STUDIES · CLICK ANY PLINTH', '#FFB347');
+        const pavSign = new THREE.Mesh(
+          new THREE.BoxGeometry(6.4, 0.85, 0.14),
+          new THREE.MeshStandardMaterial({ map: pavSignTex, roughness: 0.3 })
+        );
+        pavSign.position.set(0, 5.45, 3.55);
+        pavGroup.add(pavSign);
+
+        // 5 Illuminated Display Plinths inside Pavilion
+        const winMats = [];
+        CASE_STUDIES.forEach((cs, idx) => {
+          const xOffset = (idx - 2) * 1.75;
+          const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.35, 0.85), darkSteelMat);
+          plinth.position.set(xOffset, 1.05, 0.6);
+          pavGroup.add(plinth);
+
+          const screenTex = createSignboardTexture(`0${idx + 1}`, cs.title.split('—')[0].trim().slice(0, 18), cs.accent);
+          const screenMat = new THREE.MeshStandardMaterial({
+            map: screenTex,
+            emissiveMap: screenTex,
+            emissive: cs.accent,
+            emissiveIntensity: 0.12,
+            roughness: 0.2
+          });
+          winMats.push(screenMat);
+
+          const screen = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), screenMat);
+          screen.position.set(xOffset, 2.65, 0.6);
+          screen.userData = { stopId: 2, caseStudyId: cs.id };
+          pavGroup.add(screen);
+          clickableMeshes.push(screen);
+        });
+
+        floorSlab.userData = { stopId: 2 };
+        roofSlab.userData = { stopId: 2 };
+        clickableMeshes.push(floorSlab, roofSlab);
+
+        scene.add(pavGroup);
+
+        const lamp = createStreetLamp(pos.clone().addScaledVector(right, -4.1), 0);
+        const pavLight = new THREE.PointLight('#FFB347', 0, 18, 1.4);
+        pavLight.position.copy(pavPos).add(new THREE.Vector3(0, 4.4, 0));
+        scene.add(pavLight);
+
+        stopControllers.push({
+          stopId: 2,
+          u: 0.50,
+          warmth: 0,
+          lamp,
+          winMats,
+          interiorLights: [pavLight],
+          maxLight: 4.5
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STOP 4 [u = 0.70] — THE AI PROMPT FORGE (Glass & #404040 Steel Tower)
+      // -----------------------------------------------------------------------
+      const forgeEmbers = [];
+      {
+        const { pos, right } = getCurveFrame(0.70);
+        const forgeGroup = new THREE.Group();
+        const forgePos = pos.clone().addScaledVector(right, 7.8);
+        forgeGroup.position.copy(forgePos);
+        forgeGroup.lookAt(forgePos.clone().sub(right));
+
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(6.4, 8.8, 5.8), concreteMat);
+        tower.position.y = 4.4;
+        tower.castShadow = true;
+        tower.receiveShadow = true;
+        forgeGroup.add(tower);
+
+        // Dark Steel Exoskeleton Ribbing
+        for (let r = -2; r <= 2; r += 2) {
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.28, 9.0, 6.1), darkSteelMat);
+          rib.position.set(r * 1.45, 4.45, 0);
+          forgeGroup.add(rib);
+        }
+
+        // Glowing Amber Monitor Matrices inside glass bays
+        const winMats = [];
+        for (let row = 0; row < 3; row++) {
+          const mMat = createTungstenWindowMat();
+          winMats.push(mMat);
+          const mon = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.65), mMat);
+          mon.position.set(0, 2.0 + row * 2.3, 2.93);
+          forgeGroup.add(mon);
+        }
+
+        const forgeSignTex = createSignboardTexture('THE AI PROMPT FORGE', 'TEXT-TO-IMAGE · VIDEO · LLM SYSTEMS', '#FFB347');
+        const forgeSign = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 0.82, 0.14),
+          new THREE.MeshStandardMaterial({ map: forgeSignTex, roughness: 0.3 })
+        );
+        forgeSign.position.set(0, 8.1, 2.98);
+        forgeGroup.add(forgeSign);
+
+        tower.userData = { stopId: 3 };
+        clickableMeshes.push(tower);
+        scene.add(forgeGroup);
+
+        // Rising Glowing Embers outside the Forge
+        const emberGeo = new THREE.SphereGeometry(0.055, 6, 6);
+        const emberMat = new THREE.MeshBasicMaterial({ color: '#FFB347' });
+        for (let e = 0; e < 26; e++) {
+          const ember = new THREE.Mesh(emberGeo, emberMat);
+          const baseP = forgePos
+            .clone()
+            .addScaledVector(right, -2.5 + (Math.random() - 0.5) * 3.5)
+            .add(new THREE.Vector3((Math.random() - 0.5) * 4, 0.4 + Math.random() * 5.5, (Math.random() - 0.5) * 4));
+          ember.position.copy(baseP);
+          scene.add(ember);
+          forgeEmbers.push({
+            mesh: ember,
+            baseY: baseP.y,
+            speed: 0.45 + Math.random() * 0.65,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const lamp = createStreetLamp(pos.clone().addScaledVector(right, 4.1), Math.PI);
+        const forgeLight = new THREE.PointLight('#FF9E2C', 0, 18, 1.5);
+        forgeLight.position.copy(forgePos).add(new THREE.Vector3(0, 3.6, 0)).addScaledVector(right, -3.6);
+        scene.add(forgeLight);
+
+        stopControllers.push({
+          stopId: 3,
+          u: 0.70,
+          warmth: 0,
+          lamp,
+          winMats,
+          interiorLights: [forgeLight],
+          maxLight: 3.8
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STOP 5 [u = 0.85] — THE SKILL ATRIUM (7 Illuminated Glass Monoliths)
+      // -----------------------------------------------------------------------
+      const kioskControllers = [];
+      {
+        const { pos, right } = getCurveFrame(0.85);
+        const winMats = [];
+
+        SKILL_CATEGORIES.forEach((cat, idx) => {
+          const uOffset = 0.815 + idx * 0.0115;
+          const f = getCurveFrame(uOffset);
+          const kGroup = new THREE.Group();
+          const kPos = f.pos.clone().addScaledVector(f.right, -4.6);
+          kGroup.position.copy(kPos);
+          kGroup.lookAt(kPos.clone().add(f.right));
+
+          const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.45, 0.55), darkSteelMat);
+          base.position.y = 0.22;
+          kGroup.add(base);
+
+          const kTex = createSignboardTexture(`0${idx + 1} · ${cat.title.toUpperCase()}`, cat.items.slice(0, 3).join(' · '), '#FFB347');
+          const kMat = new THREE.MeshStandardMaterial({
+            map: kTex,
+            emissiveMap: kTex,
+            emissive: '#FFB347',
+            emissiveIntensity: 0.08,
+            roughness: 0.22
+          });
+          winMats.push(kMat);
+
+          const monolith = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.45, 0.16), kMat);
+          monolith.position.y = 1.65;
+          monolith.castShadow = true;
+          monolith.userData = { stopId: 4 };
+          kGroup.add(monolith);
+          clickableMeshes.push(monolith);
+
+          scene.add(kGroup);
+          kioskControllers.push({ u: uOffset, mat: kMat });
+        });
+
+        const lamp = createStreetLamp(pos.clone().addScaledVector(right, -4.1), 0);
+        const atriumLight = new THREE.PointLight('#FFB347', 0, 18, 1.5);
+        atriumLight.position.copy(pos).addScaledVector(right, -4.5).add(new THREE.Vector3(0, 3.0, 0));
+        scene.add(atriumLight);
+
+        stopControllers.push({
+          stopId: 4,
+          u: 0.85,
+          warmth: 0,
+          lamp,
+          winMats,
+          interiorLights: [atriumLight],
+          maxLight: 3.4
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // STOP 6 [u = 1.0] — ACADEMY HALL & CONTACT LIGHTHOUSE (Cul-de-Sac Overlook)
+      // -----------------------------------------------------------------------
+      let lighthouseBeaconGroup = null;
+      {
+        const { pos, tangent, right } = getCurveFrame(0.985);
+        const winMats = [];
+
+        // Circular Cul-de-Sac Plaza
+        const plaza = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.4, 0.18, 32), sidewalkMat);
+        plaza.position.copy(pos).addScaledVector(tangent, 2.5);
+        plaza.position.y = 0.09;
+        plaza.receiveShadow = true;
+        scene.add(plaza);
+
+        // Academy Hall on Left
+        const hallGroup = new THREE.Group();
+        const hallPos = pos.clone().addScaledVector(right, -7.8).addScaledVector(tangent, 1.5);
+        hallGroup.position.copy(hallPos);
+        hallGroup.lookAt(hallPos.clone().add(right));
+
+        const hallBody = new THREE.Mesh(new THREE.BoxGeometry(6.8, 5.4, 5.2), concreteMat);
+        hallBody.position.y = 2.7;
+        hallBody.castShadow = true;
+        hallGroup.add(hallBody);
+
+        const hallWinMat = createTungstenWindowMat();
+        winMats.push(hallWinMat);
+        for (let c = -1; c <= 1; c++) {
+          const archWin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.8), hallWinMat);
+          archWin.position.set(c * 1.9, 2.5, 2.63);
+          hallGroup.add(archWin);
+        }
+
+        const hallSignTex = createSignboardTexture('ACADEMY HALL', 'FELIX-ITS PUNE · YCMOU NASHIK', '#FFB347');
+        const hallSign = new THREE.Mesh(
+          new THREE.BoxGeometry(4.8, 0.78, 0.14),
+          new THREE.MeshStandardMaterial({ map: hallSignTex, roughness: 0.3 })
+        );
+        hallSign.position.set(0, 4.75, 2.66);
+        hallGroup.add(hallSign);
+        scene.add(hallGroup);
+
+        // Contact Lighthouse Tower at Street End Overlook
+        const lhPos = pos.clone().addScaledVector(tangent, 9.5);
+        const lhGroup = new THREE.Group();
+        lhGroup.position.copy(lhPos);
+
+        const lhBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.1, 11.5, 16), concreteMat);
+        lhBase.position.y = 5.75;
+        lhBase.castShadow = true;
+        lhGroup.add(lhBase);
+
+        const lhGallery = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 0.35, 16), darkSteelMat);
+        lhGallery.position.y = 11.5;
+        lhGroup.add(lhGallery);
+
+        const lanternMat = createTungstenWindowMat();
+        winMats.push(lanternMat);
+        const lantern = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 2.1, 16), lanternMat);
+        lantern.position.y = 12.7;
+        lhGroup.add(lantern);
+
+        const dome = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.2, 16), brassMat);
+        dome.position.y = 14.3;
+        lhGroup.add(dome);
+
+        // Rotating Volumetric Light Beam Cones
+        lighthouseBeaconGroup = new THREE.Group();
+        lighthouseBeaconGroup.position.y = 12.7;
+        const beamGeo = new THREE.ConeGeometry(3.4, 24, 20, 1, true);
+        beamGeo.translate(0, -12, 0);
+        beamGeo.rotateX(Math.PI / 2);
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: '#FFB347',
+          transparent: true,
+          opacity: 0.11,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const beam1 = new THREE.Mesh(beamGeo, beamMat);
+        const beam2 = new THREE.Mesh(beamGeo, beamMat);
+        beam2.rotation.y = Math.PI;
+        lighthouseBeaconGroup.add(beam1, beam2);
+        lhGroup.add(lighthouseBeaconGroup);
+
+        scene.add(lhGroup);
+
+        hallBody.userData = { stopId: 5 };
+        lhBase.userData = { stopId: 5 };
+        clickableMeshes.push(hallBody, lhBase);
+
+        const lamp = createStreetLamp(pos.clone().addScaledVector(right, 4.1), Math.PI);
+        const lhLight = new THREE.PointLight('#FFB347', 0, 24, 1.4);
+        lhLight.position.copy(lhPos).add(new THREE.Vector3(0, 6.0, -3.5));
+        scene.add(lhLight);
+
+        stopControllers.push({
+          stopId: 5,
+          u: 1.0,
+          warmth: 0,
+          lamp,
+          winMats,
+          interiorLights: [lhLight],
+          maxLight: 4.8
+        });
+      }
+
+      // =======================================================================
+      // 3D. ROADSIDE ARCHITECTURAL TREES & AMBIENT DUST MOTES
+      // =======================================================================
+      const foliageMat = new THREE.MeshStandardMaterial({
+        color: '#25332D',
+        roughness: 0.85,
+        metalness: 0.02
+      });
+      const trunkMat = new THREE.MeshStandardMaterial({
+        color: '#2B231D',
+        roughness: 0.9
+      });
+
+      const treePositions = [
+        { u: 0.13, side: -1 },
+        { u: 0.17, side: 1 },
+        { u: 0.36, side: -1 },
+        { u: 0.39, side: 1 },
+        { u: 0.59, side: -1 },
+        { u: 0.62, side: 1 },
+        { u: 0.77, side: 1 },
+        { u: 0.92, side: 1 }
+      ];
+
+      treePositions.forEach((tp, idx) => {
+        const f = getCurveFrame(tp.u);
+        const tree = new THREE.Group();
+        const tPos = f.pos.clone().addScaledVector(f.right, tp.side * 5.3);
+        tree.position.copy(tPos);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 2.4, 8), trunkMat);
+        trunk.position.y = 1.2;
+        trunk.castShadow = true;
+        tree.add(trunk);
+
+        const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35, 1), foliageMat);
+        crown1.position.y = 3.1;
+        crown1.castShadow = true;
+        tree.add(crown1);
+
+        const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), foliageMat);
+        crown2.position.set(0.45, 3.85, 0.25);
+        tree.add(crown2);
+
+        scene.add(tree);
+        windObjects.push({
+          mesh: tree,
+          phase: idx * 1.37,
+          amp: 0.024 + (idx % 3) * 0.008,
+          isBanner: false
+        });
+      });
+
+      // Drifting Volumetric Dust Motes along the Street
+      const moteCount = isMobile ? 70 : 140;
+      const motePositions = new Float32Array(moteCount * 3);
+      for (let i = 0; i < moteCount; i++) {
+        const u = Math.random();
+        const f = getCurveFrame(u);
+        const p = f.pos
+          .clone()
+          .addScaledVector(f.right, (Math.random() - 0.5) * 14)
+          .add(new THREE.Vector3(0, 0.5 + Math.random() * 5.2, 0));
+        motePositions[i * 3] = p.x;
+        motePositions[i * 3 + 1] = p.y;
+        motePositions[i * 3 + 2] = p.z;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+      const moteMat = new THREE.PointsMaterial({
+        color: '#FFD08A',
+        size: 0.08,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const dustMotes = new THREE.Points(moteGeo, moteMat);
+      scene.add(dustMotes);
+
+      // =======================================================================
+      // 3E. SIMULATION STATE, INPUTS, RAYCASTING & ANIMATION LOOP
+      // =======================================================================
+      const state = {
+        targetProgress: 0.0,
+        currentProgress: 0.0,
+        velocity: 0.0,
+        cameraMode: 'street', // 'street' | 'isometric'
+        activeStopId: 0,
+        isWalkingForward: false,
+        pointerX: 0,
+        pointerY: 0
+      };
+
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      function setTargetProgress(val) {
+        state.targetProgress = THREE.MathUtils.clamp(val, 0, 1);
+      }
+
+      function setCameraMode(mode) {
+        state.cameraMode = mode;
+        travelerGroup.visible = mode === 'street';
+      }
+
+      function setWalkingForward(active) {
+        state.isWalkingForward = active;
+      }
+
+      // Click / Tap in 3D Viewport (Buildings or Pavilion Case Study Plinths)
+      let downX = 0;
+      let downY = 0;
+      function onPointerDown(e) {
+        downX = e.clientX;
+        downY = e.clientY;
+      }
+
+      function onPointerMove(e) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        state.pointerX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        state.pointerY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      function onPointerUp(e) {
+        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (dist > 6) return; // Ignore drags
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0) {
+          const hitData = hits[0].object.userData;
+          if (hitData.caseStudyId && callbacks.onSelectCaseStudy) {
+            callbacks.onSelectCaseStudy(hitData.caseStudyId);
+          } else if (typeof hitData.stopId === 'number') {
+            setTargetProgress(STOPS[hitData.stopId].t);
+          }
+        }
+      }
+
+      renderer.domElement.addEventListener('pointerdown', onPointerDown);
+      renderer.domElement.addEventListener('pointermove', onPointerMove);
+      renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+      // Resize Handler
+      function onResize() {
+        if (!container) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      }
+      window.addEventListener('resize', onResize);
+
+      // Animation Loop
+      let animId = null;
+      const clock = new THREE.Clock();
+      let lastReportedStop = -1;
+      let lastReportTime = 0;
+
+      function animate() {
+        animId = requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        // Continuous forward walk button hold
+        if (state.isWalkingForward) {
+          state.targetProgress = THREE.MathUtils.clamp(state.targetProgress + dt * 0.075, 0, 1);
+        }
+
+        // Damped inertia along the spline
+        const prevProgress = state.currentProgress;
+        state.currentProgress = THREE.MathUtils.lerp(state.currentProgress, state.targetProgress, 1 - Math.exp(-5.2 * dt));
+        const rawVel = (state.currentProgress - prevProgress) / Math.max(dt, 0.001);
+        state.velocity = THREE.MathUtils.lerp(state.velocity, rawVel, 1 - Math.exp(-10 * dt));
+        const speedNorm = THREE.MathUtils.clamp(Math.abs(state.velocity) * 14, 0, 1.3);
+
+        // Determine nearest architectural stop
+        let closestStop = STOPS[0];
+        let minDist = Infinity;
+        for (const s of STOPS) {
+          const d = Math.abs(state.currentProgress - s.t);
+          if (d < minDist) {
+            minDist = d;
+            closestStop = s;
+          }
+        }
+        state.activeStopId = closestStop.id;
+
+        // Notify React HUD at throttled rate
+        if (elapsed - lastReportTime > 0.05 || closestStop.id !== lastReportedStop) {
+          lastReportTime = elapsed;
+          lastReportedStop = closestStop.id;
+          if (callbacks.onProgressUpdate) {
+            callbacks.onProgressUpdate(state.currentProgress, closestStop.id);
+          }
+        }
+
+        // Position Minimalist Traveler Silhouette along curve
+        const travelerU = THREE.MathUtils.clamp(0.035 + state.currentProgress * 0.915, 0.01, 0.96);
+        const tFrame = getCurveFrame(travelerU);
+        const strideCycle = elapsed * 8.5;
+        const bob = speedNorm > 0.03 ? Math.abs(Math.sin(strideCycle)) * 0.055 * speedNorm : Math.sin(elapsed * 1.6) * 0.012;
+
+        travelerGroup.position.copy(tFrame.pos);
+        travelerGroup.position.y = 0.02 + bob;
+        travelerGroup.lookAt(tFrame.pos.clone().add(tFrame.tangent));
+
+        // Limb stride swing
+        const swing = Math.sin(strideCycle) * 0.52 * Math.min(speedNorm, 1);
+        leftLeg.rotation.x = swing;
+        rightLeg.rotation.x = -swing;
+        leftArm.rotation.x = -swing * 0.65;
+        rightArm.rotation.x = swing * 0.65;
+
+        // Dynamic Camera Framing
+        if (state.cameraMode === 'street') {
+          const camU = THREE.MathUtils.clamp(state.currentProgress * 0.915, 0.002, 0.94);
+          const cFrame = getCurveFrame(camU);
+          const lookU = THREE.MathUtils.clamp(camU + 0.065, 0.02, 0.995);
+          const lFrame = getCurveFrame(lookU);
+
+          // Offset camera slightly opposite to the active building so building & UI card balance cleanly
+          const sideSign = closestStop.side === 'left' ? 1 : -1;
+          const lateralOffset = sideSign * 1.15 + state.pointerX * 0.35;
+          const headBobY = speedNorm > 0.03
+            ? Math.sin(strideCycle * 2) * 0.032 * speedNorm
+            : Math.sin(elapsed * 1.4) * 0.025; // Handheld breathing micro-motion
+
+          const desiredCamPos = cFrame.pos
+            .clone()
+            .addScaledVector(cFrame.right, lateralOffset)
+            .add(new THREE.Vector3(0, 2.35 + headBobY + state.pointerY * 0.18, 0));
+
+          camera.position.lerp(desiredCamPos, 1 - Math.exp(-6.5 * dt));
+
+          // Turn slightly toward the building being approached
+          const buildingFocusOffset = -sideSign * 1.45;
+          const desiredLookAt = lFrame.pos
+            .clone()
+            .addScaledVector(lFrame.right, buildingFocusOffset)
+            .add(new THREE.Vector3(0, 2.15, 0));
+
+          camera.lookAt(desiredLookAt);
+          // Subtle cinematic bank when curving
+          camera.rotation.z += -sideSign * 0.018;
+        } else if (state.cameraMode === 'isometric') {
+          // Elevated Architectural Diorama Angle
+          const midU = THREE.MathUtils.clamp(0.08 + state.currentProgress * 0.84, 0.08, 0.92);
+          const mFrame = getCurveFrame(midU);
+          const desiredIsoPos = mFrame.pos.clone().add(new THREE.Vector3(24, 26, 22));
+          camera.position.lerp(desiredIsoPos, 1 - Math.exp(-4.5 * dt));
+          camera.lookAt(mFrame.pos.clone().add(new THREE.Vector3(0, 1.5, -4)));
+        }
+
+        // Realistic "Switched On" Tungsten Illumination Curve (~0.6s warm-up)
+        const curU = state.currentProgress * 0.95;
+        stopControllers.forEach((ctrl) => {
+          const dist = Math.abs(curU - ctrl.u);
+          const isApproached = dist < 0.16 || state.activeStopId === ctrl.stopId || state.cameraMode === 'isometric';
+          const targetWarmth = isApproached ? 1.0 : 0.08;
+          ctrl.warmth = THREE.MathUtils.lerp(ctrl.warmth, targetWarmth, 1 - Math.exp(-5.0 * dt)); // ~0.6s filament warm-up
+
+          const w = ctrl.warmth;
+          // Subtle filament flicker at full warmth
+          const shimmer = w > 0.6 ? 1 + Math.sin(elapsed * 9 + ctrl.stopId) * 0.025 : 1;
+
+          if (ctrl.lamp) {
+            ctrl.lamp.bulbMat.emissiveIntensity = (0.05 + w * 2.4) * shimmer;
+            ctrl.lamp.spriteMat.opacity = w * 0.68 * shimmer;
+            ctrl.lamp.pointLight.intensity = w * 4.2 * shimmer;
+          }
+          ctrl.winMats.forEach((m) => {
+            m.emissiveIntensity = (0.04 + w * 0.95) * shimmer;
+          });
+          ctrl.interiorLights.forEach((lt) => {
+            lt.intensity = w * ctrl.maxLight * shimmer;
+          });
+        });
+
+        // Sequential illumination on Stop 5's 7 Skill Kiosks
+        kioskControllers.forEach((kc) => {
+          const d = Math.abs(curU - kc.u);
+          const target = d < 0.09 || state.activeStopId === 4 || state.cameraMode === 'isometric' ? 1.15 : 0.1;
+          kc.mat.emissiveIntensity = THREE.MathUtils.lerp(kc.mat.emissiveIntensity, target, 1 - Math.exp(-6 * dt));
+        });
+
+        // Multi-frequency Wind Sway on Trees & Banners
+        windObjects.forEach((wo) => {
+          const sway =
+            Math.sin(elapsed * 1.45 + wo.phase) * wo.amp +
+            Math.sin(elapsed * 3.1 + wo.phase * 1.7) * (wo.amp * 0.35);
+          if (wo.isBanner) {
+            wo.mesh.rotation.x = sway * 1.6;
+          } else {
+            wo.mesh.rotation.z = sway;
+            wo.mesh.rotation.x = sway * 0.5;
+          }
+        });
+
+        // Rising Embers outside AI Prompt Forge
+        forgeEmbers.forEach((em) => {
+          em.mesh.position.y += em.speed * dt;
+          em.mesh.position.x += Math.sin(elapsed * 1.8 + em.phase) * 0.004;
+          if (em.mesh.position.y > em.baseY + 5.5) {
+            em.mesh.position.y = em.baseY;
+          }
+        });
+
+        // Slow Lighthouse Beacon Rotation
+        if (lighthouseBeaconGroup) {
+          lighthouseBeaconGroup.rotation.y = elapsed * 0.42;
+        }
+
+        // Subtle Dust Mote Drift
+        dustMotes.position.y = Math.sin(elapsed * 0.6) * 0.18;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      // Cleanup function
+      return {
+        setTargetProgress,
+        getTargetProgress: () => state.targetProgress,
+        setCameraMode,
+        setWalkingForward,
+        dispose: () => {
+          cancelAnimationFrame(animId);
+          window.removeEventListener('resize', onResize);
+          renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+          renderer.domElement.removeEventListener('pointermove', onPointerMove);
+          renderer.domElement.removeEventListener('pointerup', onPointerUp);
+          renderer.dispose();
+          if (renderer.domElement.parentNode) {
+            renderer.domElement.parentNode.removeChild(renderer.domElement);
+          }
+        }
+      };
+    }
+
+    // =========================================================================
+    // 4. REACT UI COMPONENTS (GLASSMORPHIC HUD, CARDS, DRAWER & LIBRARY INDEX)
+    // =========================================================================
+
+    function Toast({ message }) {
+      if (!message) return null;
+      return React.createElement(
+        'div',
+        {
+          className:
+            'fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 glass-pill px-4 py-2.5 rounded-full flex items-center gap-2.5 text-xs md:text-sm font-medium text-amber-200 border border-amber-400/40 shadow-2xl card-enter no-print'
+        },
+        React.createElement('span', { className: 'w-2 h-2 rounded-full bg-amber-400 tungsten-dot' }),
+        React.createElement('span', null, message)
+      );
+    }
+
+    // Slide-Over Case Study Drawer (Preserves 3D Camera Position)
+    function CaseStudyDrawer({ study, onClose }) {
+      if (!study) return null;
+      return React.createElement(
+        'div',
+        {
+          className: 'fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-sm no-print',
+          onClick: onClose
+        },
+        React.createElement(
+          'div',
+          {
+            className:
+              'w-full max-w-xl h-full glass-panel border-l border-white/15 p-6 md:p-8 overflow-y-auto custom-scroll flex flex-col justify-between card-enter',
+            onClick: (e) => e.stopPropagation()
+          },
+          React.createElement(
+            'div',
+            null,
+            // Header
+            React.createElement(
+              'div',
+              { className: 'flex items-start justify-between gap-4 pb-5 border-b border-white/10' },
+              React.createElement(
+                'div',
+                null,
+                React.createElement(
+                  'div',
+                  { className: 'flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-300 mb-1.5' },
+                  React.createElement('span', null, `CASE STUDY ${study.number}`),
+                  React.createElement('span', null, '•'),
+                  React.createElement('span', null, study.category)
+                ),
+                React.createElement('h2', { className: 'text-xl md:text-2xl font-bold text-white leading-snug' }, study.title)
+              ),
+              React.createElement(
+                'button',
+                {
+                  onClick: onClose,
+                  className:
+                    'px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-gray-200 transition cursor-pointer shrink-0'
+                },
+                '✕ Close'
+              )
+            ),
+            // Overview
+            React.createElement(
+              'div',
+              { className: 'mt-6 space-y-5' },
+              React.createElement(
+                'div',
+                { className: 'glass-card-inner rounded-2xl p-4' },
+                React.createElement('h4', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300/90 mb-1.5' }, 'Project Overview'),
+                React.createElement('p', { className: 'text-sm text-gray-200 leading-relaxed' }, study.summary)
+              ),
+              React.createElement(
+                'div',
+                { className: 'glass-card-inner rounded-2xl p-4' },
+                React.createElement('h4', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300/90 mb-1.5' }, 'Design Challenge'),
+                React.createElement('p', { className: 'text-sm text-gray-300 leading-relaxed' }, study.challenge)
+              ),
+              React.createElement(
+                'div',
+                null,
+                React.createElement('h4', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300/90 mb-2.5' }, 'Process & Execution'),
+                React.createElement(
+                  'ul',
+                  { className: 'space-y-2.5' },
+                  study.process.map((step, idx) =>
+                    React.createElement(
+                      'li',
+                      { key: idx, className: 'flex items-start gap-2.5 text-sm text-gray-200 leading-relaxed' },
+                      React.createElement('span', { className: 'text-amber-400 mt-1 text-xs' }, '◆'),
+                      React.createElement('span', null, step)
+                    )
+                  )
+                )
+              ),
+              React.createElement(
+                'div',
+                { className: 'grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2' },
+                React.createElement(
+                  'div',
+                  { className: 'glass-card-inner rounded-2xl p-4' },
+                  React.createElement('h4', { className: 'text-xs font-mono uppercase tracking-wider text-gray-400 mb-2' }, 'Key Deliverables'),
+                  React.createElement(
+                    'div',
+                    { className: 'flex flex-wrap gap-1.5' },
+                    study.deliverables.map((d, i) =>
+                      React.createElement(
+                        'span',
+                        { key: i, className: 'px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-gray-200' },
+                        d
+                      )
+                    )
+                  )
+                ),
+                React.createElement(
+                  'div',
+                  { className: 'glass-card-inner rounded-2xl p-4' },
+                  React.createElement('h4', { className: 'text-xs font-mono uppercase tracking-wider text-gray-400 mb-2' }, 'Tools & Stack'),
+                  React.createElement(
+                    'div',
+                    { className: 'flex flex-wrap gap-1.5' },
+                    study.tools.map((t, i) =>
+                      React.createElement(
+                        'span',
+                        { key: i, className: 'px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-xs text-amber-200' },
+                        t
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          // Footer
+          React.createElement(
+            'div',
+            { className: 'mt-8 pt-4 border-t border-white/10 flex items-center justify-between' },
+            React.createElement('span', { className: 'text-xs text-gray-400' }, '3D Street position preserved'),
+            React.createElement(
+              'button',
+              {
+                onClick: onClose,
+                className:
+                  'px-4 py-2 rounded-xl bg-amber-400 text-gray-950 font-semibold text-xs hover:bg-amber-300 transition cursor-pointer'
+              },
+              'Return to Pavilion'
+            )
+          )
+        )
+      );
+    }
+
+    // Clean 2D Scannable Recruiter Resume Mode ("Library Index")
+    function LibraryIndexView({ onBackTo3D, onCopyEmail, onPrintResume, onOpenStudy }) {
+      return React.createElement(
+        'div',
+        {
+          id: 'library-index-root',
+          className: 'fixed inset-0 z-30 bg-[#14161D]/95 backdrop-blur-xl overflow-y-auto custom-scroll pt-20 pb-16 px-4 sm:px-8'
+        },
+        React.createElement(
+          'div',
+          { className: 'max-w-5xl mx-auto space-y-6' },
+          // Top Action Strip
+          React.createElement(
+            'div',
+            { className: 'flex flex-wrap items-center justify-between gap-3 glass-panel print-light rounded-2xl p-5 sm:p-6' },
+            React.createElement(
+              'div',
+              null,
+              React.createElement(
+                'div',
+                { className: 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-medium mb-2 no-print' },
+                React.createElement('span', { className: 'w-1.5 h-1.5 rounded-full bg-emerald-400' }),
+                PROFILE.status
+              ),
+              React.createElement('h1', { className: 'text-2xl sm:text-3xl font-bold tracking-tight' }, PROFILE.name),
+              React.createElement('p', { className: 'text-sm sm:text-base text-amber-300 font-medium mt-0.5' }, PROFILE.role),
+              React.createElement(
+                'div',
+                { className: 'flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400 mt-2' },
+                React.createElement('span', null, `📍 ${PROFILE.location}`),
+                React.createElement('span', null, `✉ ${PROFILE.email}`),
+                React.createElement('span', null, `📞 ${PROFILE.phone}`)
+              )
+            ),
+            React.createElement(
+              'div',
+              { className: 'flex flex-wrap items-center gap-2 no-print' },
+              React.createElement(
+                'button',
+                {
+                  onClick: onCopyEmail,
+                  className: 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium transition cursor-pointer'
+                },
+                'Copy Email'
+              ),
+              React.createElement(
+                'button',
+                {
+                  onClick: onPrintResume,
+                  className: 'px-3.5 py-2 rounded-xl bg-amber-400 text-gray-950 hover:bg-amber-300 text-xs font-semibold transition cursor-pointer'
+                },
+                'Download / Print PDF'
+              ),
+              React.createElement(
+                'button',
+                {
+                  onClick: onBackTo3D,
+                  className: 'px-3.5 py-2 rounded-xl border border-amber-400/40 text-amber-200 hover:bg-amber-400/10 text-xs font-medium transition cursor-pointer'
+                },
+                'Enter 3D Street Walk →'
+              )
+            )
+          ),
+
+          // Summary
+          React.createElement(
+            'div',
+            { className: 'glass-panel print-light rounded-2xl p-5 sm:p-6' },
+            React.createElement('h2', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300 mb-2' }, 'Professional Summary'),
+            React.createElement('p', { className: 'text-sm text-gray-200 leading-relaxed' }, PROFILE.summary)
+          ),
+
+          // Experience Grid
+          React.createElement(
+            'div',
+            { className: 'glass-panel print-light rounded-2xl p-5 sm:p-6' },
+            React.createElement('h2', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300 mb-4' }, 'Work Experience'),
+            React.createElement(
+              'div',
+              { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
+              EXPERIENCES.map((exp) =>
+                React.createElement(
+                  'div',
+                  { key: exp.id, className: 'glass-card-inner print-light rounded-2xl p-4 sm:p-5' },
+                  React.createElement(
+                    'div',
+                    { className: 'flex items-center justify-between gap-2 text-xs text-amber-300 font-mono mb-1' },
+                    React.createElement('span', null, exp.period),
+                    React.createElement('span', null, exp.location)
+                  ),
+                  React.createElement('h3', { className: 'text-base font-bold' }, exp.role),
+                  React.createElement('p', { className: 'text-xs text-gray-400 mb-3' }, exp.company),
+                  React.createElement(
+                    'ul',
+                    { className: 'space-y-1.5 text-xs text-gray-300 leading-relaxed' },
+                    exp.highlights.map((h, i) =>
+                      React.createElement(
+                        'li',
+                        { key: i, className: 'flex items-start gap-2' },
+                        React.createElement('span', { className: 'text-amber-400 mt-0.5' }, '•'),
+                        React.createElement('span', null, h)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          ),
+
+          // Case Studies
+          React.createElement(
+            'div',
+            { className: 'glass-panel print-light rounded-2xl p-5 sm:p-6' },
+            React.createElement('h2', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300 mb-4' }, 'Selected Case Studies'),
+            React.createElement(
+              'div',
+              { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5' },
+              CASE_STUDIES.map((cs) =>
+                React.createElement(
+                  'button',
+                  {
+                    key: cs.id,
+                    onClick: () => onOpenStudy(cs.id),
+                    className: 'text-left glass-card-inner print-light rounded-2xl p-4 flex flex-col justify-between cursor-pointer'
+                  },
+                  React.createElement(
+                    'div',
+                    null,
+                    React.createElement('div', { className: 'text-[11px] font-mono text-amber-300 mb-1' }, `${cs.number} · ${cs.category.split('·')[0]}`),
+                    React.createElement('h3', { className: 'text-sm font-bold mb-1.5' }, cs.title),
+                    React.createElement('p', { className: 'text-xs text-gray-400 line-clamp-3' }, cs.summary)
+                  ),
+                  React.createElement('span', { className: 'text-xs text-amber-300 font-medium mt-3 inline-block no-print' }, 'View Case Study →')
+                )
+              )
+            )
+          ),
+
+          // Skills & Education
+          React.createElement(
+            'div',
+            { className: 'grid grid-cols-1 lg:grid-cols-3 gap-4' },
+            React.createElement(
+              'div',
+              { className: 'lg:col-span-2 glass-panel print-light rounded-2xl p-5 sm:p-6' },
+              React.createElement('h2', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300 mb-3.5' }, 'Skills & AI Creative Stack'),
+              React.createElement(
+                'div',
+                { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                SKILL_CATEGORIES.map((cat) =>
+                  React.createElement(
+                    'div',
+                    { key: cat.title, className: 'glass-card-inner print-light rounded-xl p-3.5' },
+                    React.createElement('h4', { className: 'text-xs font-semibold text-amber-200 mb-2' }, cat.title),
+                    React.createElement(
+                      'div',
+                      { className: 'flex flex-wrap gap-1.5' },
+                      cat.items.map((item) =>
+                        React.createElement(
+                          'span',
+                          { key: item, className: 'px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-gray-300' },
+                          item
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            ),
+            React.createElement(
+              'div',
+              { className: 'glass-panel print-light rounded-2xl p-5 sm:p-6 flex flex-col justify-between' },
+              React.createElement(
+                'div',
+                null,
+                React.createElement('h2', { className: 'text-xs font-mono uppercase tracking-wider text-amber-300 mb-3.5' }, 'Education'),
+                React.createElement(
+                  'div',
+                  { className: 'space-y-3' },
+                  EDUCATION.map((ed, i) =>
+                    React.createElement(
+                      'div',
+                      { key: i, className: 'glass-card-inner print-light rounded-xl p-3.5' },
+                      React.createElement('div', { className: 'text-xs font-mono text-amber-300 mb-0.5' }, ed.period),
+                      React.createElement('div', { className: 'text-sm font-bold' }, ed.degree),
+                      React.createElement('div', { className: 'text-xs text-gray-400 mt-0.5' }, ed.institution)
+                    )
+                  )
+                )
+              ),
+              React.createElement(
+                'div',
+                { className: 'mt-6 pt-4 border-t border-white/10 flex flex-wrap gap-2 no-print' },
+                React.createElement(
+                  'a',
+                  {
+                    href: PROFILE.linkedin,
+                    target: '_blank',
+                    rel: 'noreferrer',
+                    className: 'px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium'
+                  },
+                  'LinkedIn ↗'
+                ),
+                React.createElement(
+                  'a',
+                  {
+                    href: PROFILE.behance,
+                    target: '_blank',
+                    rel: 'noreferrer',
+                    className: 'px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium'
+                  },
+                  'Behance ↗'
+                )
+              )
+            )
+          )
+        )
+      );
+    }
+
+    // Active Milestone Glassmorphic Resume Panel (Opposite Side Framing on Desktop, Bottom Dock on Mobile)
+    function ActiveStopPanel({
+      stopId,
+      onNextStop,
+      onPrevStop,
+      onWalkAgain,
+      onOpenCaseStudy,
+      onCopyText,
+      onPrintResume
+    }) {
+      const [expTab, setExpTab] = useState('all'); // 'all' | 'brainmine' | 'digitech'
+      const [expandedPrompt, setExpandedPrompt] = useState('prompt-brand');
+      const [copiedPromptId, setCopiedPromptId] = useState(null);
+
+      const stop = STOPS[stopId] || STOPS[0];
+
+      // Frame panel on the opposite side of the 3D building so both remain clearly visible
+      const desktopAlignClass =
+        stop.side === 'left'
+          ? 'md:right-7 md:left-auto'
+          : 'md:left-7 md:right-auto';
+
+      const handleCopyPrompt = (id, text) => {
+        onCopyText(text, 'Prompt copied to clipboard!');
+        setCopiedPromptId(id);
+        setTimeout(() => setCopiedPromptId(null), 2000);
+      };
+
+      return React.createElement(
+        'aside',
+        {
+          key: stopId,
+          className: `fixed z-20 bottom-3 left-3 right-3 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:w-[440px] lg:w-[475px] max-h-[43vh] md:max-h-[78vh] glass-panel rounded-3xl p-4 sm:p-6 overflow-y-auto custom-scroll card-enter no-print ${desktopAlignClass}`
+        },
+        // Stop Header Badge & Navigation
+        React.createElement(
+          'div',
+          { className: 'flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-white/10' },
+          React.createElement(
+            'div',
+            { className: 'flex items-center gap-2' },
+            React.createElement('span', { className: 'w-2 h-2 rounded-full bg-amber-400 tungsten-dot' }),
+            React.createElement(
+              'span',
+              { className: 'text-[11px] font-mono uppercase tracking-wider text-amber-300' },
+              `STOP 0${stop.id + 1} · ${stop.pct} (${stop.meters})`
+            )
+          ),
+          React.createElement(
+            'div',
+            { className: 'flex items-center gap-1.5' },
+            stopId > 0 &&
+              React.createElement(
+                'button',
+                {
+                  onClick: onPrevStop,
+                  className: 'px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-gray-300 transition cursor-pointer',
+                  title: 'Previous Stop'
+                },
+                '←'
+              ),
+            stopId < STOPS.length - 1 &&
+              React.createElement(
+                'button',
+                {
+                  onClick: onNextStop,
+                  className:
+                    'px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/35 text-xs font-medium text-amber-200 transition cursor-pointer'
+                },
+                'Next Stop →'
+              )
+          )
+        ),
+
+        // -------------------------------------------------------------------
+        // STOP 1: THE DESIGNER'S ARCHWAY (INTRO)
+        // -------------------------------------------------------------------
+        stopId === 0 &&
+          React.createElement(
+            'div',
+            { className: 'space-y-3.5' },
+            React.createElement(
+              'div',
+              { className: 'flex flex-wrap items-center gap-2' },
+              React.createElement(
+                'span',
+                { className: 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium' },
+                `● ${PROFILE.status}`
+              ),
+              React.createElement(
+                'span',
+                { className: 'px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 text-[11px]' },
+                `📍 ${PROFILE.location}`
+              )
+            ),
+            React.createElement(
+              'div',
+              null,
+              React.createElement('h1', { className: 'text-xl sm:text-2xl font-bold text-white tracking-tight' }, PROFILE.name),
+              React.createElement('p', { className: 'text-xs sm:text-sm text-amber-300 font-medium mt-1 leading-snug' }, PROFILE.role)
+            ),
+            React.createElement(
+              'p',
+              { className: 'text-xs sm:text-sm text-gray-200 leading-relaxed' },
+              PROFILE.summary
+            ),
+            React.createElement(
+              'div',
+              { className: 'pt-2 flex flex-wrap items-center gap-2' },
+              React.createElement(
+                'button',
+                {
+                  onClick: onNextStop,
+                  className:
+                    'px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-semibold text-xs transition cursor-pointer shadow-lg shadow-amber-500/20'
+                },
+                'Begin Street Walk →'
+              ),
+              React.createElement(
+                'button',
+                {
+                  onClick: () => onCopyText(PROFILE.email, 'Email copied: shekharkadu4@gmail.com'),
+                  className: 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-gray-200 transition cursor-pointer'
+                },
+                'Copy Email'
+              )
+            )
+          ),
+
+        // -------------------------------------------------------------------
+        // STOP 2: EXPERIENCE ROW (DIGITECH MAGIC & BRAINMINE WEB SOLUTIONS)
+        // -------------------------------------------------------------------
+        stopId === 1 &&
+          React.createElement(
+            'div',
+            { className: 'space-y-3' },
+            React.createElement(
+              'div',
+              { className: 'flex items-center justify-between gap-2' },
+              React.createElement('h2', { className: 'text-lg sm:text-xl font-bold text-white' }, stop.title),
+              React.createElement(
+                'div',
+                { className: 'flex rounded-xl bg-white/5 p-0.5 border border-white/10 text-[11px]' },
+                [
+                  { id: 'all', label: 'Both' },
+                  { id: 'brainmine', label: 'Left 2B' },
+                  { id: 'digitech', label: 'Right 2A' }
+                ].map((tab) =>
+                  React.createElement(
+                    'button',
+                    {
+                      key: tab.id,
+                      onClick: () => setExpTab(tab.id),
+                      className: `px-2 py-1 rounded-lg transition cursor-pointer ${
+                        expTab === tab.id ? 'bg-amber-400 text-gray-950 font-semibold' : 'text-gray-300 hover:text-white'
+                      }`
+                    },
+                    tab.label
+                  )
+                )
+              )
+            ),
+            EXPERIENCES.filter((e) => expTab === 'all' || e.id === expTab).map((exp) =>
+              React.createElement(
+                'div',
+                { key: exp.id, className: 'glass-card-inner rounded-2xl p-3.5 space-y-2' },
+                React.createElement(
+                  'div',
+                  { className: 'flex items-center justify-between gap-2 text-[11px] font-mono text-amber-300' },
+                  React.createElement('span', null, exp.building),
+                  React.createElement('span', null, exp.period)
+                ),
+                React.createElement(
+                  'div',
+                  null,
+                  React.createElement('h3', { className: 'text-sm sm:text-base font-bold text-white' }, exp.company),
+                  React.createElement('p', { className: 'text-xs text-gray-300 font-medium' }, `${exp.role} · ${exp.location}`)
+                ),
+                React.createElement(
+                  'ul',
+                  { className: 'space-y-1.5 text-xs text-gray-200 leading-relaxed pt-1' },
+                  exp.highlights.map((h, i) =>
+                    React.createElement(
+                      'li',
+                      { key: i, className: 'flex items-start gap-2' },
+                      React.createElement('span', { className: 'text-amber-400 mt-0.5' }, '▸'),
+                      React.createElement('span', null, h)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+
+        // -------------------------------------------------------------------
+        // STOP 3: THE DESIGN LIBRARY PAVILION (5 CASE STUDIES)
+        // -------------------------------------------------------------------
+        stopId === 2 &&
+          React.createElement(
+            'div',
+            { className: 'space-y-3' },
+            React.createElement(
+              'div',
+              null,
+              React.createElement('h2', { className: 'text-lg sm:text-xl font-bold text-white' }, stop.title),
+              React.createElement(
+                'p',
+                { className: 'text-xs text-gray-300 mt-0.5' },
+                'Click any project below (or click the 3D illuminated plinths inside the pavilion) to inspect full details.'
+              )
+            ),
+            React.createElement(
+              'div',
+              { className: 'space-y-2' },
+              CASE_STUDIES.map((cs) =>
+                React.createElement(
+                  'button',
+                  {
+                    key: cs.id,
+                    onClick: () => onOpenCaseStudy(cs.id),
+                    className: 'w-full text-left glass-card-inner rounded-2xl p-3 flex items-start justify-between gap-3 cursor-pointer group'
+                  },
+                  React.createElement(
+                    'div',
+                    { className: 'space-y-0.5' },
+                    React.createElement(
+                      'div',
+                      { className: 'text-[10px] font-mono uppercase tracking-wider text-amber-300' },
+                      `PLINTH ${cs.number} · ${cs.category.split('·')[0]}`
+                    ),
+                    React.createElement('h3', { className: 'text-xs sm:text-sm font-bold text-white group-hover:text-amber-200 transition' }, cs.title),
+                    React.createElement('p', { className: 'text-xs text-gray-300 line-clamp-2' }, cs.summary)
+                  ),
+                  React.createElement(
+                    'span',
+                    { className: 'px-2.5 py-1 rounded-lg bg-white/10 group-hover:bg-amber-400 group-hover:text-gray-950 text-[11px] font-medium shrink-0 transition self-center' },
+                    'Open'
+                  )
+                )
+              )
+            )
+          ),
+
+        // -------------------------------------------------------------------
+        // STOP 4: THE AI PROMPT FORGE
+        // -------------------------------------------------------------------
+        stopId === 3 &&
+          React.createElement(
+            'div',
+            { className: 'space-y-3.5' },
+            React.createElement(
+              'div',
+              null,
+              React.createElement('h2', { className: 'text-lg sm:text-xl font-bold text-white' }, stop.title),
+              React.createElement('p', { className: 'text-xs text-gray-300 mt-0.5' }, 'Structured generative AI workflows & deterministic prompt architectures.')
+            ),
+            React.createElement(
+              'div',
+              { className: 'flex flex-wrap gap-1.5' },
+              ['Text-to-Image', 'Style & Mood Direction', 'Negative Prompting', 'Iterative Refinement', 'AI Video Prompting', 'LLM Prompting'].map((cap) =>
+                React.createElement(
+                  'span',
+                  { key: cap, className: 'px-2.5 py-1 rounded-lg bg-amber-400/12 border border-amber-400/30 text-[11px] text-amber-200 font-medium' },
+                  cap
+                )
+              )
+            ),
+            React.createElement(
+              'div',
+              { className: 'space-y-2.5' },
+              PROMPT_EXAMPLES.map((pe) => {
+                const isOpen = expandedPrompt === pe.id;
+                return React.createElement(
+                  'div',
+                  { key: pe.id, className: 'glass-card-inner rounded-2xl p-3' },
+                  React.createElement(
+                    'div',
+                    {
+                      className: 'flex items-center justify-between gap-2 cursor-pointer',
+                      onClick: () => setExpandedPrompt(isOpen ? null : pe.id)
+                    },
+                    React.createElement(
+                      'div',
+                      null,
+                      React.createElement('div', { className: 'text-[10px] font-mono text-amber-300' }, pe.tag),
+                      React.createElement('h4', { className: 'text-xs font-bold text-white' }, pe.title)
+                    ),
+                    React.createElement('span', { className: 'text-xs text-gray-400' }, isOpen ? '▲' : '▼')
+                  ),
+                  isOpen &&
+                    React.createElement(
+                      'div',
+                      { className: 'mt-2.5 space-y-2' },
+                      React.createElement(
+                        'pre',
+                        {
+                          className:
+                            'p-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-[11px] text-amber-100/90 whitespace-pre-wrap leading-relaxed'
+                        },
+                        pe.prompt
+                      ),
+                      React.createElement(
+                        'button',
+                        {
+                          onClick: () => handleCopyPrompt(pe.id, pe.prompt),
+                          className:
+                            'px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-950 font-semibold text-xs transition cursor-pointer'
+                        },
+                        copiedPromptId === pe.id ? '✓ Copied Prompt!' : 'Copy Prompt'
+                      )
+                    )
+                );
+              })
+            )
+          ),
+
+        // -------------------------------------------------------------------
+        // STOP 5: THE SKILL ATRIUM (7 MONOLITHS)
+        // -------------------------------------------------------------------
+        stopId === 4 &&
+          React.createElement(
+            'div',
+            { className: 'space-y-3' },
+            React.createElement(
+              'div',
+              null,
+              React.createElement('h2', { className: 'text-lg sm:text-xl font-bold text-white' }, stop.title),
+              React.createElement('p', { className: 'text-xs text-gray-300 mt-0.5' }, '7 illuminated capability kiosks lining the atrium curb.')
+            ),
+            React.createElement(
+              'div',
+              { className: 'space-y-2' },
+              SKILL_CATEGORIES.map((cat, idx) =>
+                React.createElement(
+                  'div',
+                  { key: cat.title, className: 'glass-card-inner rounded-xl p-2.5' },
+                  React.createElement(
+                    'div',
+                    { className: 'text-[11px] font-mono text-amber-300 mb-1.5' },
+                    `0${idx + 1} · ${cat.title}`
+                  ),
+                  React.createElement(
+                    'div',
+                    { className: 'flex flex-wrap gap-1.5' },
+                    cat.items.map((item) =>
+                      React.createElement(
+                        'span',
+                        { key: item, className: 'px-2 py-0.5 rounded-md bg-white/6 border border-white/10 text-[11px] text-gray-200' },
+                        item
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          ),
+
+        // -------------------------------------------------------------------
+        // STOP 6: ACADEMY HALL & CONTACT LIGHTHOUSE
+        // -------------------------------------------------------------------
+        stopId === 5 &&
+          React.createElement(
+            'div',
+            { className: 'space-y-3.5' },
+            React.createElement(
+              'div',
+              null,
+              React.createElement('h2', { className: 'text-lg sm:text-xl font-bold text-white' }, stop.title),
+              React.createElement('p', { className: 'text-xs text-gray-300 mt-0.5' }, 'Academic background & direct collaboration channels.')
+            ),
+            // Education Cards
+            React.createElement(
+              'div',
+              { className: 'space-y-2' },
+              EDUCATION.map((ed, idx) =>
+                React.createElement(
+                  'div',
+                  { key: idx, className: 'glass-card-inner rounded-xl p-3' },
+                  React.createElement('div', { className: 'text-[11px] font-mono text-amber-300' }, ed.period),
+                  React.createElement('div', { className: 'text-xs sm:text-sm font-bold text-white' }, ed.degree),
+                  React.createElement('div', { className: 'text-xs text-gray-300' }, ed.institution)
+                )
+              )
+            ),
+            // Contact & Finale Actions
+            React.createElement(
+              'div',
+              { className: 'glass-card-inner rounded-2xl p-3.5 space-y-2.5' },
+              React.createElement('div', { className: 'text-[11px] font-mono uppercase tracking-wider text-amber-300' }, 'Connect & Download'),
+              React.createElement(
+                'div',
+                { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
+                React.createElement(
+                  'button',
+                  {
+                    onClick: () => onCopyText(PROFILE.email, 'Email copied: shekharkadu4@gmail.com'),
+                    className:
+                      'px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-semibold text-xs transition cursor-pointer text-center'
+                  },
+                  'Copy Email'
+                ),
+                React.createElement(
+                  'a',
+                  {
+                    href: `tel:${PROFILE.phone.replace(/\s+/g, '')}`,
+                    className: 'px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition text-center'
+                  },
+                  PROFILE.phone
+                ),
+                React.createElement(
+                  'a',
+                  {
+                    href: PROFILE.linkedin,
+                    target: '_blank',
+                    rel: 'noreferrer',
+                    className: 'px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-gray-200 transition text-center'
+                  },
+                  'LinkedIn ↗'
+                ),
+                React.createElement(
+                  'a',
+                  {
+                    href: PROFILE.behance,
+                    target: '_blank',
+                    rel: 'noreferrer',
+                    className: 'px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-gray-200 transition text-center'
+                  },
+                  'Behance ↗'
+                )
+              ),
+              React.createElement(
+                'div',
+                { className: 'flex items-center gap-2 pt-1' },
+                React.createElement(
+                  'button',
+                  {
+                    onClick: onPrintResume,
+                    className:
+                      'flex-1 px-3 py-2 rounded-xl border border-amber-400/45 text-amber-200 hover:bg-amber-400/15 text-xs font-semibold transition cursor-pointer'
+                  },
+                  'Download PDF Resume'
+                ),
+                React.createElement(
+                  'button',
+                  {
+                    onClick: onWalkAgain,
+                    className:
+                      'px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer'
+                  },
+                  'Walk Again ↺'
+                )
+              )
+            )
+          )
+      );
+    }
+
+    // Main React Application
+    function App() {
+      const sceneApiRef = useRef(null);
+      const [progress, setProgress] = useState(0);
+      const [activeStopId, setActiveStopId] = useState(0);
+      const [viewMode, setViewMode] = useState('street'); // 'street' | 'isometric' | 'library'
+      const [selectedStudyId, setSelectedStudyId] = useState(null);
+      const [toastMsg, setToastMsg] = useState('');
+      const [hasScrolled, setHasScrolled] = useState(false);
+
+      const showToast = useCallback((msg) => {
+        setToastMsg(msg);
+        setTimeout(() => {
+          setToastMsg((prev) => (prev === msg ? '' : prev));
+        }, 2600);
+      }, []);
+
+      // Clipboard helper compatible with sandboxed iframes
+      const copyToClipboard = useCallback(
+        (text, successMsg) => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg || 'Copied to clipboard!');
+          } catch (err) {
+            showToast('Unable to copy automatically');
+          }
+        },
+        [showToast]
+      );
+
+      // Initialize 3D Scene
+      useEffect(() => {
+        const container = document.getElementById('canvas-container');
+        if (!container) return;
+
+        const api = initStreetScene(container, {
+          onProgressUpdate: (p, sId) => {
+            setProgress(p);
+            setActiveStopId(sId);
+          },
+          onSelectCaseStudy: (studyId) => {
+            setSelectedStudyId(studyId);
+          }
+        });
+        sceneApiRef.current = api;
+
+        return () => {
+          api.dispose();
+        };
+      }, []);
+
+      // Wheel, Touch Drag & Keyboard ArrowUp/ArrowDown/W/S Navigation
+      useEffect(() => {
+        if (viewMode === 'library' || selectedStudyId) return;
+
+        const handleWheel = (e) => {
+          // Allow scrolling inside the glassmorphic UI card if hovered
+          if (e.target.closest('aside')) return;
+          e.preventDefault();
+          setHasScrolled(true);
+          if (!sceneApiRef.current) return;
+          const cur = sceneApiRef.current.getTargetProgress();
+          sceneApiRef.current.setTargetProgress(cur + e.deltaY * 0.00042);
+        };
+
+        const handleKeyDown = (e) => {
+          if (!sceneApiRef.current) return;
+          if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            setHasScrolled(true);
+            const cur = sceneApiRef.current.getTargetProgress();
+            sceneApiRef.current.setTargetProgress(cur + 0.032);
+          } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+            setHasScrolled(true);
+            const cur = sceneApiRef.current.getTargetProgress();
+            sceneApiRef.current.setTargetProgress(cur - 0.032);
+          }
+        };
+
+        let touchStartY = 0;
+        const handleTouchStart = (e) => {
+          if (e.target.closest('aside')) return;
+          touchStartY = e.touches[0].clientY;
+        };
+
+        const handleTouchMove = (e) => {
+          if (e.target.closest('aside')) return;
+          const deltaY = touchStartY - e.touches[0].clientY;
+          touchStartY = e.touches[0].clientY;
+          setHasScrolled(true);
+          if (!sceneApiRef.current) return;
+          const cur = sceneApiRef.current.getTargetProgress();
+          sceneApiRef.current.setTargetProgress(cur + deltaY * 0.0014);
+        };
+
+        window.addEventListener('wheel', handleWheel, { passive: false });
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('touchstart', handleTouchStart, { passive: true });
+        window.addEventListener('touchmove', handleTouchMove, { passive: true });
+
+        return () => {
+          window.removeEventListener('wheel', handleWheel);
+          window.removeEventListener('keydown', handleKeyDown);
+          window.removeEventListener('touchstart', handleTouchStart);
+          window.removeEventListener('touchmove', handleTouchMove);
+        };
+      }, [viewMode, selectedStudyId]);
+
+      const switchMode = (mode) => {
+        setViewMode(mode);
+        if (sceneApiRef.current && (mode === 'street' || mode === 'isometric')) {
+          sceneApiRef.current.setCameraMode(mode);
+        }
+      };
+
+      const jumpToStop = (stopId) => {
+        setHasScrolled(true);
+        const clamped = Math.max(0, Math.min(STOPS.length - 1, stopId));
+        if (sceneApiRef.current) {
+          sceneApiRef.current.setTargetProgress(STOPS[clamped].t);
+        }
+      };
+
+      const handlePrintResume = () => {
+        setViewMode('library');
+        setTimeout(() => {
+          window.print();
+        }, 300);
+      };
+
+      const selectedStudy = useMemo(
+        () => CASE_STUDIES.find((c) => c.id === selectedStudyId) || null,
+        [selectedStudyId]
+      );
+
+      return React.createElement(
+        React.Fragment,
+        null,
+        // -------------------------------------------------------------------
+        // TOP FLOATING GLASS HUD BAR
+        // -------------------------------------------------------------------
+        React.createElement(
+          'header',
+          {
+            className:
+              'fixed top-3 left-3 right-3 sm:top-4 sm:left-6 sm:right-6 z-40 flex flex-wrap items-center justify-between gap-2 pointer-events-none no-print'
+          },
+          // Brand Identity Pill
+          React.createElement(
+            'div',
+            { className: 'glass-pill px-3.5 py-2 rounded-2xl flex items-center gap-2.5 pointer-events-auto' },
+            React.createElement('span', { className: 'w-2.5 h-2.5 rounded-full bg-amber-400 tungsten-dot' }),
+            React.createElement(
+              'div',
+              null,
+              React.createElement('div', { className: 'text-xs sm:text-sm font-bold text-white leading-none' }, 'Chandrashekhar Kadu'),
+              React.createElement('div', { className: 'text-[10px] text-gray-400 mt-0.5 hidden sm:block' }, 'UI/UX · AI Visual & Brand Designer')
+            )
+          ),
+
+          // Progress Rail (0%–100%) with Clickable Stop Dots (Hidden in Library Index)
+          viewMode !== 'library' &&
+            React.createElement(
+              'div',
+              {
+                className:
+                  'order-3 md:order-2 w-full md:w-auto md:min-w-[340px] lg:min-w-[420px] glass-pill px-4 py-2 rounded-2xl pointer-events-auto'
+              },
+              React.createElement(
+                'div',
+                { className: 'relative flex items-center justify-between' },
+                // Background & Active Progress Track
+                React.createElement('div', { className: 'absolute left-2 right-2 h-1 bg-white/10 rounded-full overflow-hidden' },
+                  React.createElement('div', {
+                    className: 'h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-150',
+                    style: { width: `${Math.round(progress * 100)}%` }
+                  })
+                ),
+                // Stop Milestone Dots
+                STOPS.map((s) => {
+                  const isActive = activeStopId === s.id;
+                  const isPassed = progress >= s.t - 0.03;
+                  return React.createElement(
+                    'button',
+                    {
+                      key: s.id,
+                      onClick: () => jumpToStop(s.id),
+                      title: `${s.shortTitle} (${s.pct})`,
+                      className: 'relative z-10 group flex flex-col items-center cursor-pointer py-1'
+                    },
+                    React.createElement('span', {
+                      className: `w-3 h-3 rounded-full border transition-all ${
+                        isActive
+                          ? 'bg-amber-300 border-white scale-125 shadow-[0_0_12px_#FFB347]'
+                          : isPassed
+                          ? 'bg-amber-400/85 border-amber-200/60'
+                          : 'bg-[#1D2029] border-white/30 group-hover:border-amber-300'
+                      }`
+                    }),
+                    React.createElement(
+                      'span',
+                      {
+                        className: `text-[9px] font-mono mt-1 transition ${
+                          isActive ? 'text-amber-300 font-semibold' : 'text-gray-400 group-hover:text-gray-200'
+                        }`
+                      },
+                      s.shortTitle
+                    )
+                  );
+                })
+              )
+            ),
+
+          // Interactive Camera Angle Switcher
+          React.createElement(
+            'div',
+            { className: 'order-2 md:order-3 glass-pill p-1 rounded-2xl flex items-center gap-1 pointer-events-auto' },
+            [
+              { id: 'street', label: 'Street View' },
+              { id: 'isometric', label: 'Isometric Aerial' },
+              { id: 'library', label: 'Library Index' }
+            ].map((mode) =>
+              React.createElement(
+                'button',
+                {
+                  key: mode.id,
+                  onClick: () => switchMode(mode.id),
+                  className: `px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition cursor-pointer ${
+                    viewMode === mode.id
+                      ? 'bg-amber-400 text-gray-950 font-semibold shadow-md'
+                      : 'text-gray-300 hover:text-white hover:bg-white/8'
+                  }`
+                },
+                mode.label
+              )
+            )
+          )
+        ),
+
+        // -------------------------------------------------------------------
+        // SUBTLE WALK FORWARD CONTROL & SCROLL PROMPT (3D MODES)
+        // -------------------------------------------------------------------
+        viewMode !== 'library' &&
+          React.createElement(
+            'div',
+            {
+              className:
+                'fixed top-[104px] md:top-auto md:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 pointer-events-auto no-print'
+            },
+            !hasScrolled &&
+              React.createElement(
+                'div',
+                { className: 'glass-pill px-3.5 py-1.5 rounded-full text-[11px] text-gray-200 hidden sm:flex items-center gap-2' },
+                React.createElement('span', { className: 'text-amber-300 font-mono' }, 'Scroll / ↑↓'),
+                React.createElement('span', null, 'to Walk Forward')
+              ),
+            React.createElement(
+              'button',
+              {
+                onPointerDown: () => {
+                  setHasScrolled(true);
+                  sceneApiRef.current?.setWalkingForward(true);
+                },
+                onPointerUp: () => sceneApiRef.current?.setWalkingForward(false),
+                onPointerLeave: () => sceneApiRef.current?.setWalkingForward(false),
+                className:
+                  'glass-pill px-4 py-2 rounded-full text-xs font-semibold text-amber-200 hover:bg-amber-400 hover:text-gray-950 border border-amber-400/35 transition cursor-pointer select-none flex items-center gap-2'
+              },
+              React.createElement('span', null, 'Hold to Walk Forward'),
+              React.createElement('span', { className: 'font-mono text-[11px]' }, `${Math.round(progress * 100)}%`)
+            )
+          ),
+
+        // -------------------------------------------------------------------
+        // ACTIVE STOP GLASSMORPHIC PANEL (3D MODES)
+        // -------------------------------------------------------------------
+        viewMode !== 'library' &&
+          React.createElement(ActiveStopPanel, {
+            stopId: activeStopId,
+            onNextStop: () => jumpToStop(activeStopId + 1),
+            onPrevStop: () => jumpToStop(activeStopId - 1),
+            onWalkAgain: () => jumpToStop(0),
+            onOpenCaseStudy: (id) => setSelectedStudyId(id),
+            onCopyText: copyToClipboard,
+            onPrintResume: handlePrintResume
+          }),
+
+        // -------------------------------------------------------------------
+        // LIBRARY INDEX 2D SCANNABLE MODE
+        // -------------------------------------------------------------------
+        viewMode === 'library' &&
+          React.createElement(LibraryIndexView, {
+            onBackTo3D: () => switchMode('street'),
+            onCopyEmail: () => copyToClipboard(PROFILE.email, 'Email copied: shekharkadu4@gmail.com'),
+            onPrintResume: handlePrintResume,
+            onOpenStudy: (id) => setSelectedStudyId(id)
+          }),
+
+        // -------------------------------------------------------------------
+        // SLIDE-OVER CASE STUDY DRAWER & TOAST
+        // -------------------------------------------------------------------
+        React.createElement(CaseStudyDrawer, {
+          study: selectedStudy,
+          onClose: () => setSelectedStudyId(null)
+        }),
+        React.createElement(Toast, { message: toastMsg })
+      );
+    }
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
